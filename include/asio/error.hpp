@@ -308,6 +308,7 @@ ASIO_INLINE_OR_STATIC_VARIABLE const asio::error_category&
 ASIO_INLINE_OR_STATIC_VARIABLE const asio::error_category&
   misc_category ASIO_UNUSED_VARIABLE
   = asio::error::get_misc_category();
+#endif
 
 } // namespace error
 ASIO_INLINE_NAMESPACE_END
