@@ -155,7 +155,7 @@ io_context::basic_executor_type<Allocator, Bits>::operator=(
     this->allocator_ref() = other.allocator_ref();
     io_context* old_io_context = context_ptr();
     target_ = other.target_;
-    if (Bits & outstanding_work_tracked)
+    if constexpr (Bits & outstanding_work_tracked)
     {
       if (context_ptr())
         context_ptr()->impl_.work_started();
@@ -177,7 +177,7 @@ io_context::basic_executor_type<Allocator, Bits>::operator=(
       static_cast<Allocator&&>(other.allocator_ref());
     io_context* old_io_context = context_ptr();
     target_ = other.target_;
-    if (Bits & outstanding_work_tracked)
+    if constexpr (Bits & outstanding_work_tracked)
     {
       other.target_ = 0;
       if (old_io_context)
