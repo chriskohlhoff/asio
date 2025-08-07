@@ -263,7 +263,7 @@ inline constexpr ASIO_VERSIONED_NAME(query_fn)::impl query{};
 #else // defined(ASIO_HAS_INLINE_VARIABLES)
 namespace {
 
-static constexpr const ASIO_VERSIONED_NAME(query_fn)::impl&
+inline constexpr const ASIO_VERSIONED_NAME(query_fn)::impl&
   query = ASIO_VERSIONED_NAME(query_fn)::static_instance<>::instance;
 
 } // namespace

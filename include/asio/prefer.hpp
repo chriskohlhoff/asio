@@ -526,7 +526,7 @@ inline constexpr ASIO_VERSIONED_NAME(prefer_fn)::impl prefer{};
 #else // defined(ASIO_HAS_INLINE_VARIABLES)
 namespace {
 
-static constexpr const ASIO_VERSIONED_NAME(prefer_fn)::impl&
+inline constexpr const ASIO_VERSIONED_NAME(prefer_fn)::impl&
   prefer = ASIO_VERSIONED_NAME(prefer_fn)::static_instance<>::instance;
 
 } // namespace
