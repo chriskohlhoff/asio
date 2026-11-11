@@ -1316,6 +1316,40 @@ void send_after_close()
   ASIO_CHECK(ec2 == asio::channel_errc::channel_closed);
 }
 
+void error_code_try_send_n()
+{
+  io_context ctx;
+
+  channel<void(asio::error_code)> ch1(ctx, 8);
+
+  std::size_t n1 = ch1.try_send_n(2, asio::error_code());
+  ASIO_CHECK(n1 == 2);
+
+  std::size_t n2 = ch1.try_send_n(3, asio::error::eof);
+  ASIO_CHECK(n2 == 3);
+
+  std::size_t n3 = ch1.try_send_n(4, asio::error::eof);
+  ASIO_CHECK(n3 == 3);
+
+  for (int i = 0; i < 8; ++i)
+  {
+    asio::error_code ec1 = asio::error::would_block;
+    bool b1 = ch1.try_receive(
+        [&](asio::error_code ec)
+        {
+          ec1 = ec;
+        });
+
+    ASIO_CHECK(b1);
+    if (i < 2)
+      ASIO_CHECK(!ec1);
+    else
+      ASIO_CHECK(ec1 == asio::error::eof);
+  }
+
+  ASIO_CHECK(!ch1.can_receive());
+}
+
 struct int_or_string_handler
 {
   asio::error_code* ec_;
@@ -1710,6 +1744,7 @@ ASIO_TEST_SUITE
   ASIO_TEST_CASE(unbuffered_drain_after_close)
   ASIO_TEST_CASE(buffered_drain_after_close)
   ASIO_TEST_CASE(send_after_close)
+  ASIO_TEST_CASE(error_code_try_send_n)
   ASIO_COMPILE_TEST_CASE(channel_move_test)
   ASIO_TEST_CASE(multi_signature_try_send)
   ASIO_TEST_CASE(multi_signature_try_send_first_match_wins)
