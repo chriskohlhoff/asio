@@ -30,6 +30,7 @@
 #include "asio/detached.hpp"
 #include "asio/io_context.hpp"
 #include "asio/post.hpp"
+#include <utility>
 
 template <typename CompletionToken>
 auto async_throw(CompletionToken&& token)
@@ -60,6 +61,102 @@ void test_throw_first()
   catch (int)
   {
   }
+}
+
+struct frame_tracker
+{
+  explicit frame_tracker(int& count)
+    : count_(&count)
+  {
+    ++*count_;
+  }
+
+  frame_tracker(const frame_tracker& other)
+    : count_(other.count_)
+  {
+    ++*count_;
+  }
+
+  frame_tracker(frame_tracker&& other) noexcept
+    : count_(std::exchange(other.count_, nullptr))
+  {
+  }
+
+  ~frame_tracker()
+  {
+    if (count_)
+      --*count_;
+  }
+
+  int* count_;
+};
+
+template <typename CompletionToken>
+auto throw_first_with_tracker(frame_tracker tracker, CompletionToken&& token)
+{
+  return asio::async_initiate<CompletionToken, void()>(
+      asio::co_composed(
+        [](auto state, frame_tracker) -> void
+        {
+          throw 42;
+          co_yield state.complete();
+        }), token, tracker);
+}
+
+void throw_first_with_tracker_no_signatures(frame_tracker tracker)
+{
+  asio::async_initiate(
+      asio::co_composed(
+        [](auto, frame_tracker) -> void
+        {
+          throw 42;
+          co_return;
+        }), asio::detached, tracker);
+}
+
+void test_throw_first_destroys_frame()
+{
+  int count = 0;
+
+  try
+  {
+    throw_first_with_tracker(frame_tracker(count), asio::detached);
+    ASIO_CHECK(0);
+  }
+  catch (int)
+  {
+  }
+
+  ASIO_CHECK(count == 0);
+
+  try
+  {
+    throw_first_with_tracker_no_signatures(frame_tracker(count));
+    ASIO_CHECK(0);
+  }
+  catch (int)
+  {
+  }
+
+  ASIO_CHECK(count == 0);
+}
+
+template <typename CompletionToken>
+auto complete_first(CompletionToken&& token)
+{
+  return asio::async_initiate<CompletionToken, void()>(
+      asio::co_composed<void()>(
+        [](auto state) -> void
+        {
+          co_return state.complete();
+        }), token);
+}
+
+void test_complete_first()
+{
+  bool called = false;
+  complete_first([&]{ called = true; });
+  ASIO_CHECK(called);
 }
 
 template <typename CompletionToken>
@@ -539,6 +636,8 @@ ASIO_TEST_SUITE
 (
   "co_composed",
   ASIO_TEST_CASE(test_throw_first)
+  ASIO_TEST_CASE(test_throw_first_destroys_frame)
+  ASIO_TEST_CASE(test_complete_first)
   ASIO_TEST_CASE(test_throw_after_await)
   ASIO_TEST_CASE(test_throw_in_first_suspend)
   ASIO_TEST_CASE(test_throw_in_suspend_after_await)
