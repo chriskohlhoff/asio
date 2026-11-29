@@ -54,6 +54,11 @@ jobs:
           _WIN32_WINNT: '0x0A00'
         run: |
           call "%VCVARSALL%" ${{ matrix.arch }} || exit /b 1
+          if "${{ matrix.nmake-args }}"=="CL_EXE=clang-cl" (
+            if not exist "%VCINSTALLDIR%Tools\Llvm\x64\bin\clang-cl.exe" exit /b 1
+            set "PATH=%VCINSTALLDIR%Tools\Llvm\x64\bin;%PATH%"
+          )
+          if "${{ matrix.nmake-args }}"=="CL_EXE=clang-cl" clang-cl --version
           cd src
           nmake -f Makefile.msc ${{ matrix.nmake-args }} || exit /b 1
           nmake -f Makefile.msc ${{ matrix.nmake-args }} check || exit /b 1
