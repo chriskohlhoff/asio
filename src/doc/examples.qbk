@@ -580,6 +580,18 @@ Examples showing how to expose callback-based APIs as asynchronous operations.
 * [@../src/examples/cpp20/operations/c_callback_wrapper.cpp]
 
 
+[heading Services]
+
+A server that sorts lines of words on worker threads. The worker threads are
+provided by a service that owns a private thread pool, and the example shows
+how the service should clean up any outstanding work when its execution context
+is shut down.
+
+* [@../src/examples/cpp20/services/sort_server.cpp]
+* [@../src/examples/cpp20/services/async_sort.hpp]
+* [@../src/examples/cpp20/services/worker_thread_service.hpp]
+
+
 [heading Type Erasure]
 
 Example showing how to use [link asio.reference.any_completion_handler

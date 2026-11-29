@@ -39,6 +39,7 @@ noinst_PROGRAMS += \
 	coroutines/timeout_watchdog \
 	coroutines/timeout_cancel_after \
 	eager/pipeline \
+	services/sort_server \
 	type_erasure/type_erasure
 endif
 
@@ -71,10 +72,13 @@ coroutines_refactored_echo_server_SOURCES = coroutines/refactored_echo_server.cp
 coroutines_timeout_watchdog_SOURCES = coroutines/timeout_watchdog.cpp
 coroutines_timeout_cancel_after_SOURCES = coroutines/timeout_cancel_after.cpp
 eager_pipeline_SOURCES = eager/pipeline.cpp
+services_sort_server_SOURCES = services/sort_server.cpp
 type_erasure_type_erasure_SOURCES = type_erasure/main.cpp type_erasure/stdin_line_reader.cpp type_erasure/sleep.cpp
 endif
 
 EXTRA_DIST = \
+	services/async_sort.hpp \
+	services/worker_thread_service.hpp \
 	type_erasure/line_reader.hpp \
 	type_erasure/stdin_line_reader.hpp \
 	type_erasure/sleep.hpp

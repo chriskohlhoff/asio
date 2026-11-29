@@ -35,7 +35,7 @@ sub source_contains_asio_thread_usage
   while (my $line = <$input>)
   {
     chomp($line);
-    if ($line =~ /asio::thread/)
+    if ($line =~ /asio::thread\b/)
     {
       close($input);
       return 1;
@@ -873,6 +873,7 @@ sub copy_examples
       "src/examples/cpp20/eager",
       "src/examples/cpp20/invocation",
       "src/examples/cpp20/operations",
+      "src/examples/cpp20/services",
       "src/examples/cpp20/type_erasure");
 
   our $boost_dir;
