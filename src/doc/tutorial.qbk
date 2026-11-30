@@ -27,6 +27,18 @@ The tutorial programs in this first section introduce the fundamental concepts r
 
 
 
+The final tutorial programs in this section show how to use completion tokens, and how to rewrite the timers using C++20 coroutines.
+
+* [link asio.tutorial.tuttimer6 Timer.6 - Using completion tokens]
+
+
+* [link asio.tutorial.tuttimer7 Timer.7 - Using a coroutine to implement a repeating timer]
+
+
+* [link asio.tutorial.tuttimer8 Timer.8 - Synchronising coroutines in multithreaded programs]
+
+
+
 
 [heading Introduction to Sockets]
 
@@ -56,9 +68,21 @@ The next three tutorial programs implement the daytime protocol using UDP.
 
 
 
-The last tutorial program in this section demonstrates how asio allows the TCP and UDP servers to be easily combined into a single program.
+The next tutorial program in this section demonstrates how asio allows the TCP and UDP servers to be easily combined into a single program.
 
 * [link asio.tutorial.tutdaytime7 Daytime.7 - A combined TCP/UDP asynchronous server]
+
+
+
+The remaining tutorial programs in this section rewrite the TCP server and client using C++20 coroutines, and show how to add timeouts to operations and test for errors without exceptions.
+
+* [link asio.tutorial.tutdaytime8 Daytime.8 - An asynchronous TCP daytime server using coroutines]
+
+
+* [link asio.tutorial.tutdaytime9 Daytime.9 - An asynchronous TCP daytime client with timeouts]
+
+
+* [link asio.tutorial.tutdaytime10 Daytime.10 - An asynchronous TCP daytime client using as_tuple]
 
 
 
@@ -305,7 +329,7 @@ A new `count` variable is added so that we can stop the program when the timer f
   ``''''''``  int count = 0;
   ``''''''``  asio::steady_timer t(io, asio::chrono::seconds(1));
 
-As in Step 4, when making the call to [link asio.reference.basic_waitable_timer.async_wait steady_timer::async_wait()] from `main` we bind the additional parameters needed for the `print` function.
+As before, when making the call to [link asio.reference.basic_waitable_timer.async_wait steady_timer::async_wait()] from `main` we bind the additional parameters needed for the `print` function.
 
 
   ``''''''``  t.async_wait(std::bind(print,
@@ -642,8 +666,7 @@ In a multithreaded program, the handlers for asynchronous operations should be s
   ``''''''``  int count_;
   ``''''''``};
 
-The `main` function now causes asio::io\_context::run() to be called from two threads: the main thread and one additional thread. This is accomplished using an 
-[link asio.reference.thread thread] object.
+The `main` function now causes asio::io\_context::run() to be called from two threads: the main thread and one additional thread. This is accomplished using a `std::thread` object.
 
 Just as it would with a call from a single thread, concurrent calls to asio::io\_context::run() will continue to execute while there is "work" left to do. The background thread will not exit until all asynchronous operations have completed.
 
@@ -666,7 +689,7 @@ Return to the [link asio.tutorial tutorial index]
 
 Previous: [link asio.tutorial.tuttimer4 Timer.4 - Using a member function as a completion handler]
 
-
+Next: [link asio.tutorial.tuttimer6 Timer.6 - Using completion tokens]
 
 
 
@@ -756,6 +779,380 @@ Previous: [link asio.tutorial.tuttimer4 Timer.4 - Using a member function as a c
   ``''''''``}
 
 Return to [link asio.tutorial.tuttimer5 Timer.5 - Synchronising completion handlers in multithreaded programs]
+
+[endsect]
+
+[endsect]
+
+[section:tuttimer6 Timer.6 - Using completion tokens]
+
+This tutorial program returns to the asynchronous wait from tutorial Timer.2, to show that a completion handler is only one of the ways in which the result of an asynchronous operation may be delivered. The program should execute identically to the tutorial program from tutorial Timer.2.
+
+
+  ``''''''``#include <iostream>
+  ``''''''``#include <asio.hpp>
+
+As in tutorial Timer.2, we define a function called `print` to be called when the asynchronous wait finishes.
+
+
+
+  ``''''''``void print(const std::error_code& /*e*/)
+  ``''''''``{
+  ``''''''``  std::cout << "Hello, world!" << std::endl;
+  ``''''''``}
+
+  ``''''''``int main()
+  ``''''''``{
+  ``''''''``  asio::io_context io;
+
+  ``''''''``  asio::steady_timer t(io, asio::chrono::seconds(5));
+
+In tutorial Timer.2 we learnt that using asio's asynchronous functionality means supplying a [link asio.overview.model.completion_tokens completion token]. The completion token is always the final argument to the initiating function, and it determines both how the result is delivered and what the initiating function returns. When we passed the `print` function to [link asio.reference.basic_waitable_timer.async_wait steady_timer::async_wait()], the completion token was the completion handler itself.
+
+In this program we pass the asio::eager completion token instead. The wait is still started immediately, but [link asio.reference.basic_waitable_timer.async_wait steady_timer::async_wait()] now returns an object that represents the wait in progress. The result of the wait is held until we supply a completion handler.
+
+
+  ``''''''``  auto op = t.async_wait(asio::eager);
+
+Next we invoke the returned object with the same `print` function. The object may only be invoked once, and it must be invoked as an rvalue, so we use `std::move`. Nothing happens between the two calls in this program, but other work could be done there while the wait is in progress.
+
+
+
+  ``''''''``  std::move(op)(&print);
+
+Had we passed asio::deferred instead, the call to [link asio.reference.basic_waitable_timer.async_wait steady_timer::async_wait()] would not have started the wait. It would instead return an object that starts the wait when it is invoked with a completion token.
+
+There are many other kinds of [link asio.overview.model.completion_tokens completion token], allowing the result to be delivered to a [link asio.reference.use_future future], or to be waited for by a [link asio.reference.co_spawn coroutine], for example. There are also [link asio.overview.composition.token_adapters completion token adapters], which wrap another completion token to modify its behaviour, such as to deliver an error into a `std::error_code` variable instead of throwing an exception, or to add a timeout to the operation.
+
+Most asynchronous operations in asio have a default completion token, which is used when the completion token argument is omitted. This is normally asio::deferred, so a call written as `t.async_wait()` returns a deferred operation. In tutorial Timer.7 you will see that a coroutine is able to wait for such an operation directly.
+
+Finally, we call the asio::io\_context::run() member function.
+
+
+  ``''''''``  io.run();
+
+  ``''''''``  return 0;
+  ``''''''``}
+
+See the [link asio.tutorial.tuttimer6.src full source listing]
+
+Return to the [link asio.tutorial tutorial index]
+
+Previous: [link asio.tutorial.tuttimer5 Timer.5 - Synchronising completion handlers in multithreaded programs]
+
+Next: [link asio.tutorial.tuttimer7 Timer.7 - Using a coroutine to implement a repeating timer]
+
+
+
+[section:src Source listing for Timer.6]
+
+
+  ``''''''``//
+  ``''''''``// timer.cpp
+  ``''''''``// ~~~~~~~~~
+  ``''''''``//
+  ``''''''``// Copyright (c) 2003-2026 Christopher M. Kohlhoff (chris at kohlhoff dot com)
+  ``''''''``//
+  ``''''''``// Distributed under the Boost Software License, Version 1.0. (See accompanying
+  ``''''''``// file LICENSE_1_0.txt or copy at http://www.boost.org/LICENSE_1_0.txt)
+  ``''''''``//
+
+  ``''''''``#include <iostream>
+  ``''''''``#include <asio.hpp>
+
+  ``''''''``void print(const std::error_code& /*e*/)
+  ``''''''``{
+  ``''''''``  std::cout << "Hello, world!" << std::endl;
+  ``''''''``}
+
+  ``''''''``int main()
+  ``''''''``{
+  ``''''''``  asio::io_context io;
+
+  ``''''''``  asio::steady_timer t(io, asio::chrono::seconds(5));
+  ``''''''``  auto op = t.async_wait(asio::eager);
+
+  ``''''''``  std::move(op)(&print);
+
+  ``''''''``  io.run();
+
+  ``''''''``  return 0;
+  ``''''''``}
+
+Return to [link asio.tutorial.tuttimer6 Timer.6 - Using completion tokens]
+
+[endsect]
+
+[endsect]
+
+[section:tuttimer7 Timer.7 - Using a coroutine to implement a repeating timer]
+
+In this tutorial we will rewrite the repeating timer from tutorial Timer.3 as a coroutine. The program should execute identically to the tutorial program from tutorial Timer.3. This tutorial program requires a compiler that supports C++20 coroutines.
+
+In tutorials Timer.3 to Timer.5 each completion handler started the next asynchronous wait, so the timer and the counter had to be stored outside the handler. In tutorial Timer.3 we bound pointers to them into the handler, and in tutorial Timer.4 we made them members of a class. In a coroutine they can be local variables, and the repeated wait becomes a loop.
+
+
+  ``''''''``#include <iostream>
+  ``''''''``#include <asio.hpp>
+
+We start by defining a coroutine called `print`. It does not produce a value, so its return type is asio::awaitable<void>.
+
+
+
+  ``''''''``asio::awaitable<void> print()
+  ``''''''``{
+
+The timer is now a local variable of the coroutine. To construct it we need an executor. We obtain the executor that the coroutine is running on by awaiting asio::this\_coro::executor.
+
+
+  ``''''''``  asio::steady_timer t(co_await asio::this_coro::executor,
+  ``''''''``      asio::chrono::seconds(1));
+
+The counter is also a local variable. We then wait for the timer to expire for the first time.
+
+In tutorial Timer.6 we saw that, when the completion token is omitted, [link asio.reference.basic_waitable_timer.async_wait steady_timer::async_wait()] returns a deferred operation. The coroutine waits for this operation using `co_await`, and is suspended until the wait completes. If the wait fails, the error is thrown as an exception.
+
+
+
+  ``''''''``  int count = 0;
+  ``''''''``  co_await t.async_wait();
+
+As in tutorial Timer.3, the program stops when the timer fires for the sixth time.
+
+
+  ``''''''``  while (count < 5)
+  ``''''''``  {
+
+Inside the loop we print and increment the counter, move the expiry time along by one second, and wait for the timer again. When the wait completes, the coroutine continues with the next iteration of the loop.
+
+
+  ``''''''``    std::cout << count << std::endl;
+  ``''''''``    ++count;
+
+  ``''''''``    t.expires_at(t.expiry() + asio::chrono::seconds(1));
+  ``''''''``    co_await t.async_wait();
+  ``''''''``  }
+
+You will note that the final value of the counter is now printed from within the coroutine, since the counter is one of its local variables.
+
+
+
+  ``''''''``  std::cout << "Final count is " << count << std::endl;
+  ``''''''``}
+
+The `main` function starts the coroutine by calling asio::co\_spawn(). The first argument is the io\_context, which provides the executor that the coroutine will run on. The second argument is the result of calling `print`, which creates the coroutine without running it.
+
+The asio::co\_spawn() function is itself an initiating function, so its final argument is a completion token. This token is used when the coroutine finishes. We are not interested in the result, so we pass asio::detached.
+
+
+
+  ``''''''``int main()
+  ``''''''``{
+  ``''''''``  asio::io_context io;
+
+  ``''''''``  asio::co_spawn(io, print(), asio::detached);
+
+The coroutine counts as "work" until it finishes, so the call to asio::io\_context::run() will not return until the loop has ended.
+
+
+
+  ``''''''``  io.run();
+
+  ``''''''``  return 0;
+  ``''''''``}
+
+See the [link asio.tutorial.tuttimer7.src full source listing]
+
+Return to the [link asio.tutorial tutorial index]
+
+Previous: [link asio.tutorial.tuttimer6 Timer.6 - Using completion tokens]
+
+Next: [link asio.tutorial.tuttimer8 Timer.8 - Synchronising coroutines in multithreaded programs]
+
+
+
+[section:src Source listing for Timer.7]
+
+
+  ``''''''``//
+  ``''''''``// timer.cpp
+  ``''''''``// ~~~~~~~~~
+  ``''''''``//
+  ``''''''``// Copyright (c) 2003-2026 Christopher M. Kohlhoff (chris at kohlhoff dot com)
+  ``''''''``//
+  ``''''''``// Distributed under the Boost Software License, Version 1.0. (See accompanying
+  ``''''''``// file LICENSE_1_0.txt or copy at http://www.boost.org/LICENSE_1_0.txt)
+  ``''''''``//
+
+  ``''''''``#include <iostream>
+  ``''''''``#include <asio.hpp>
+
+  ``''''''``asio::awaitable<void> print()
+  ``''''''``{
+  ``''''''``  asio::steady_timer t(co_await asio::this_coro::executor,
+  ``''''''``      asio::chrono::seconds(1));
+
+  ``''''''``  int count = 0;
+  ``''''''``  co_await t.async_wait();
+  ``''''''``  while (count < 5)
+  ``''''''``  {
+  ``''''''``    std::cout << count << std::endl;
+  ``''''''``    ++count;
+
+  ``''''''``    t.expires_at(t.expiry() + asio::chrono::seconds(1));
+  ``''''''``    co_await t.async_wait();
+  ``''''''``  }
+
+  ``''''''``  std::cout << "Final count is " << count << std::endl;
+  ``''''''``}
+
+  ``''''''``int main()
+  ``''''''``{
+  ``''''''``  asio::io_context io;
+
+  ``''''''``  asio::co_spawn(io, print(), asio::detached);
+
+  ``''''''``  io.run();
+
+  ``''''''``  return 0;
+  ``''''''``}
+
+Return to [link asio.tutorial.tuttimer7 Timer.7 - Using a coroutine to implement a repeating timer]
+
+[endsect]
+
+[endsect]
+
+[section:tuttimer8 Timer.8 - Synchronising coroutines in multithreaded programs]
+
+This tutorial demonstrates the use of the 
+[link asio.reference.strand strand] class template to synchronise coroutines in a multithreaded program. It is a rewrite of the program from tutorial Timer.5. This tutorial program requires a compiler that supports C++20 coroutines.
+
+
+  ``''''''``#include <iostream>
+  ``''''''``#include <thread>
+  ``''''''``#include <asio.hpp>
+
+In tutorial Timer.5 we needed a separate member function for each timer. Now that the timer is a local variable of the coroutine, a single coroutine function will serve for both timers. We pass it an `id` to use in its output, and a pointer to the counter that the two coroutines share.
+
+
+
+  ``''''''``asio::awaitable<void> print(int id, int* count)
+  ``''''''``{
+  ``''''''``  asio::steady_timer t(co_await asio::this_coro::executor,
+  ``''''''``      asio::chrono::seconds(1));
+
+The loop is similar to the one in tutorial Timer.7, except that the counter is shared between the two coroutines, and each coroutine stops when the counter reaches 10.
+
+
+
+  ``''''''``  co_await t.async_wait();
+  ``''''''``  while (*count < 10)
+  ``''''''``  {
+  ``''''''``    std::cout << "Timer " << id << ": " << *count << std::endl;
+  ``''''''``    ++(*count);
+
+  ``''''''``    t.expires_at(t.expiry() + asio::chrono::seconds(1));
+  ``''''''``    co_await t.async_wait();
+  ``''''''``  }
+  ``''''''``}
+
+The `main` function declares the counter, then creates an asio::strand<asio::io\_context::executor\_type> object.
+
+
+
+  ``''''''``int main()
+  ``''''''``{
+  ``''''''``  asio::io_context io;
+
+  ``''''''``  int count = 0;
+  ``''''''``  asio::strand<asio::io_context::executor_type> s = asio::make_strand(io);
+
+We start both coroutines using asio::co\_spawn(), passing the strand as the executor that they will run on. A coroutine is always resumed on its executor, so every part of each coroutine runs through the strand. Unlike tutorial Timer.5, there is no need to bind each completion handler to the strand using asio::bind\_executor().
+
+The shared resources used by the coroutines are `std::cout` and the counter. By running both coroutines on the same strand, we are ensuring that they cannot execute concurrently.
+
+
+  ``''''''``  asio::co_spawn(s, print(1, &count), asio::detached);
+  ``''''''``  asio::co_spawn(s, print(2, &count), asio::detached);
+
+As in tutorial Timer.5, asio::io\_context::run() is called from two threads: the main thread and one additional thread. Both calls return once the coroutines have finished.
+
+
+
+  ``''''''``  std::thread t([&]{ io.run(); });
+  ``''''''``  io.run();
+  ``''''''``  t.join();
+
+Finally, we print the final value of the counter.
+
+
+
+  ``''''''``  std::cout << "Final count is " << count << std::endl;
+
+  ``''''''``  return 0;
+  ``''''''``}
+
+See the [link asio.tutorial.tuttimer8.src full source listing]
+
+Return to the [link asio.tutorial tutorial index]
+
+Previous: [link asio.tutorial.tuttimer7 Timer.7 - Using a coroutine to implement a repeating timer]
+
+
+
+[section:src Source listing for Timer.8]
+
+
+  ``''''''``//
+  ``''''''``// timer.cpp
+  ``''''''``// ~~~~~~~~~
+  ``''''''``//
+  ``''''''``// Copyright (c) 2003-2026 Christopher M. Kohlhoff (chris at kohlhoff dot com)
+  ``''''''``//
+  ``''''''``// Distributed under the Boost Software License, Version 1.0. (See accompanying
+  ``''''''``// file LICENSE_1_0.txt or copy at http://www.boost.org/LICENSE_1_0.txt)
+  ``''''''``//
+
+  ``''''''``#include <iostream>
+  ``''''''``#include <thread>
+  ``''''''``#include <asio.hpp>
+
+  ``''''''``asio::awaitable<void> print(int id, int* count)
+  ``''''''``{
+  ``''''''``  asio::steady_timer t(co_await asio::this_coro::executor,
+  ``''''''``      asio::chrono::seconds(1));
+
+  ``''''''``  co_await t.async_wait();
+  ``''''''``  while (*count < 10)
+  ``''''''``  {
+  ``''''''``    std::cout << "Timer " << id << ": " << *count << std::endl;
+  ``''''''``    ++(*count);
+
+  ``''''''``    t.expires_at(t.expiry() + asio::chrono::seconds(1));
+  ``''''''``    co_await t.async_wait();
+  ``''''''``  }
+  ``''''''``}
+
+  ``''''''``int main()
+  ``''''''``{
+  ``''''''``  asio::io_context io;
+
+  ``''''''``  int count = 0;
+  ``''''''``  asio::strand<asio::io_context::executor_type> s = asio::make_strand(io);
+  ``''''''``  asio::co_spawn(s, print(1, &count), asio::detached);
+  ``''''''``  asio::co_spawn(s, print(2, &count), asio::detached);
+
+  ``''''''``  std::thread t([&]{ io.run(); });
+  ``''''''``  io.run();
+  ``''''''``  t.join();
+
+  ``''''''``  std::cout << "Final count is " << count << std::endl;
+
+  ``''''''``  return 0;
+  ``''''''``}
+
+Return to [link asio.tutorial.tuttimer8 Timer.8 - Synchronising coroutines in multithreaded programs]
 
 [endsect]
 
@@ -956,7 +1353,7 @@ We define the function `make_daytime_string()` to create the string to be sent b
   ``''''''``  {
   ``''''''``    asio::io_context io_context;
 
-A [link asio.reference.ip__tcp.acceptor ip::tcp::acceptor] object needs to be created to listen for new connections. It is initialised to listen on TCP port 13, for IP version 4.
+An [link asio.reference.ip__tcp.acceptor ip::tcp::acceptor] object needs to be created to listen for new connections. It is initialised to listen on TCP port 13, for IP version 4.
 
 
 
@@ -1702,8 +2099,7 @@ The function `handle_receive()` will service the client request.
   ``''''''``      std::size_t /*bytes_transferred*/)
   ``''''''``  {
 
-The `error` parameter contains the result of the asynchronous operation. Since we only provide the 1-byte `recv_buffer_` to contain the client's request, the 
-[link asio.reference.io_context io_context] object would return an error if the client sent anything larger. We can ignore such an error if it comes up.
+The `error` parameter contains the result of the asynchronous operation. Since we only provide the 1-byte `recv_buffer_` to contain the client's request, if the client sends anything larger, the datagram is truncated to fit the buffer.
 
 
   ``''''''``    if (!error)
@@ -2034,6 +2430,8 @@ Return to the [link asio.tutorial tutorial index]
 
 Previous: [link asio.tutorial.tutdaytime6 Daytime.6 - An asynchronous UDP daytime server]
 
+Next: [link asio.tutorial.tutdaytime8 Daytime.8 - An asynchronous TCP daytime server using coroutines]
+
 
 
 [section:src Source listing for Daytime.7]
@@ -2200,6 +2598,607 @@ Previous: [link asio.tutorial.tutdaytime6 Daytime.6 - An asynchronous UDP daytim
   ``''''''``}
 
 Return to [link asio.tutorial.tutdaytime7 Daytime.7 - A combined TCP/UDP asynchronous server]
+
+[endsect]
+
+[endsect]
+
+[section:tutdaytime8 Daytime.8 - An asynchronous TCP daytime server using coroutines]
+
+In this tutorial we will rewrite the asynchronous TCP daytime server from tutorial Daytime.3 using coroutines. This tutorial program requires a compiler that supports C++20 coroutines.
+
+
+  ``''''''``#include <ctime>
+  ``''''''``#include <exception>
+  ``''''''``#include <iostream>
+  ``''''''``#include <string>
+  ``''''''``#include <utility>
+  ``''''''``#include <asio.hpp>
+
+  ``''''''``using asio::ip::tcp;
+
+We use the same `make_daytime_string()` function as before to create the string to be sent back to the client.
+
+
+
+  ``''''''``std::string make_daytime_string()
+  ``''''''``{
+  ``''''''``  using namespace std; // For time_t, time and ctime;
+  ``''''''``  time_t now = time(0);
+  ``''''''``  return ctime(&now);
+  ``''''''``}
+
+The `serve()` coroutine takes the place of the `tcp_connection` class. It is given the socket for a newly accepted connection. The socket is passed by value so that the coroutine owns it. A reference would not remain valid while the coroutine is suspended.
+
+
+
+  ``''''''``asio::awaitable<void> serve(tcp::socket socket)
+  ``''''''``{
+
+In tutorial Daytime.3 the data to be sent was stored in the class member `message_`, because it had to remain valid until the asynchronous operation was complete. A local variable is now enough, since the coroutine's local variables are kept alive while it is suspended.
+
+
+  ``''''''``  std::string message = make_daytime_string();
+
+We call asio::async\_write(), rather than [link asio.reference.basic_stream_socket.async_write_some ip::tcp::socket::async_write_some()], to ensure that the entire block of data is sent. We omit the completion token, so asio::async\_write() returns a deferred operation, and we wait for it using `co_await`.
+
+
+
+  ``''''''``  co_await asio::async_write(socket, asio::buffer(message));
+  ``''''''``}
+
+Once the write has finished, the coroutine returns, and the socket is closed when it is destroyed. You will notice that there is no need for `shared_ptr` or `enable_shared_from_this`.
+
+The `listener()` coroutine takes the place of the `tcp_server` class. It uses the coroutine's executor to construct an acceptor that listens on TCP port 13.
+
+
+
+  ``''''''``asio::awaitable<void> listener()
+  ``''''''``{
+  ``''''''``  auto executor = co_await asio::this_coro::executor;
+  ``''''''``  tcp::acceptor acceptor(executor, tcp::endpoint(tcp::v4(), 13));
+
+The `start_accept()` and `handle_accept()` functions from tutorial Daytime.3 become a single loop. Each time around the loop, the coroutine waits for a new connection. When [link asio.reference.basic_socket_acceptor.async_accept ip::tcp::acceptor::async_accept()] is called without a socket argument, it delivers the new socket as the result of the operation.
+
+
+
+  ``''''''``  for (;;)
+  ``''''''``  {
+  ``''''''``    tcp::socket socket = co_await acceptor.async_accept();
+
+We then call asio::co\_spawn() to start a new coroutine that serves the client. The socket is moved into the new coroutine, and the listener goes straight back to accepting the next connection. We are not interested in the result, so we pass asio::detached.
+
+
+
+  ``''''''``    asio::co_spawn(executor, serve(std::move(socket)), asio::detached);
+  ``''''''``  }
+  ``''''''``}
+
+The `main` function begins by creating the 
+[link asio.reference.io_context io_context] object.
+
+
+
+  ``''''''``int main()
+  ``''''''``{
+  ``''''''``  try
+  ``''''''``  {
+  ``''''''``    asio::io_context io_context;
+
+We start the listener using asio::co\_spawn(). This time we pass a completion handler, so that an error in the listener is not silently discarded. If the coroutine ends with an exception, the handler rethrows it. The exception then propagates out of asio::io\_context::run() and is caught in `main`.
+
+
+
+  ``''''''``    asio::co_spawn(io_context, listener(),
+  ``''''''``        [](std::exception_ptr e)
+  ``''''''``        {
+  ``''''''``          if (e)
+  ``''''''``            std::rethrow_exception(e);
+  ``''''''``        });
+
+Run the 
+[link asio.reference.io_context io_context] object so that it will perform asynchronous operations on your behalf.
+
+
+
+  ``''''''``    io_context.run();
+  ``''''''``  }
+  ``''''''``  catch (std::exception& e)
+  ``''''''``  {
+  ``''''''``    std::cerr << e.what() << std::endl;
+  ``''''''``  }
+
+  ``''''''``  return 0;
+  ``''''''``}
+
+See the [link asio.tutorial.tutdaytime8.src full source listing]
+
+Return to the [link asio.tutorial tutorial index]
+
+Previous: [link asio.tutorial.tutdaytime7 Daytime.7 - A combined TCP/UDP asynchronous server]
+
+Next: [link asio.tutorial.tutdaytime9 Daytime.9 - An asynchronous TCP daytime client with timeouts]
+
+
+
+[section:src Source listing for Daytime.8]
+
+
+  ``''''''``//
+  ``''''''``// server.cpp
+  ``''''''``// ~~~~~~~~~~
+  ``''''''``//
+  ``''''''``// Copyright (c) 2003-2026 Christopher M. Kohlhoff (chris at kohlhoff dot com)
+  ``''''''``//
+  ``''''''``// Distributed under the Boost Software License, Version 1.0. (See accompanying
+  ``''''''``// file LICENSE_1_0.txt or copy at http://www.boost.org/LICENSE_1_0.txt)
+  ``''''''``//
+
+  ``''''''``#include <ctime>
+  ``''''''``#include <exception>
+  ``''''''``#include <iostream>
+  ``''''''``#include <string>
+  ``''''''``#include <utility>
+  ``''''''``#include <asio.hpp>
+
+  ``''''''``using asio::ip::tcp;
+
+  ``''''''``std::string make_daytime_string()
+  ``''''''``{
+  ``''''''``  using namespace std; // For time_t, time and ctime;
+  ``''''''``  time_t now = time(0);
+  ``''''''``  return ctime(&now);
+  ``''''''``}
+
+  ``''''''``asio::awaitable<void> serve(tcp::socket socket)
+  ``''''''``{
+  ``''''''``  std::string message = make_daytime_string();
+
+  ``''''''``  co_await asio::async_write(socket, asio::buffer(message));
+  ``''''''``}
+
+  ``''''''``asio::awaitable<void> listener()
+  ``''''''``{
+  ``''''''``  auto executor = co_await asio::this_coro::executor;
+  ``''''''``  tcp::acceptor acceptor(executor, tcp::endpoint(tcp::v4(), 13));
+
+  ``''''''``  for (;;)
+  ``''''''``  {
+  ``''''''``    tcp::socket socket = co_await acceptor.async_accept();
+
+  ``''''''``    asio::co_spawn(executor, serve(std::move(socket)), asio::detached);
+  ``''''''``  }
+  ``''''''``}
+
+  ``''''''``int main()
+  ``''''''``{
+  ``''''''``  try
+  ``''''''``  {
+  ``''''''``    asio::io_context io_context;
+
+  ``''''''``    asio::co_spawn(io_context, listener(),
+  ``''''''``        [](std::exception_ptr e)
+  ``''''''``        {
+  ``''''''``          if (e)
+  ``''''''``            std::rethrow_exception(e);
+  ``''''''``        });
+
+  ``''''''``    io_context.run();
+  ``''''''``  }
+  ``''''''``  catch (std::exception& e)
+  ``''''''``  {
+  ``''''''``    std::cerr << e.what() << std::endl;
+  ``''''''``  }
+
+  ``''''''``  return 0;
+  ``''''''``}
+
+Return to [link asio.tutorial.tutdaytime8 Daytime.8 - An asynchronous TCP daytime server using coroutines]
+
+[endsect]
+
+[endsect]
+
+[section:tutdaytime9 Daytime.9 - An asynchronous TCP daytime client with timeouts]
+
+In this tutorial we will rewrite the synchronous TCP daytime client from tutorial Daytime.1 as a coroutine, and add timeouts so that the client does not wait forever for a server that fails to respond. This tutorial program requires a compiler that supports C++20 coroutines.
+
+
+  ``''''''``#include <array>
+  ``''''''``#include <exception>
+  ``''''''``#include <iostream>
+  ``''''''``#include <string>
+  ``''''''``#include <asio.hpp>
+
+  ``''''''``using asio::ip::tcp;
+
+The work of the client is done by a coroutine called `get_daytime()`, which is given the name of the server. We obtain the executor that the coroutine is running on, which we will use to construct the I/O objects.
+
+
+
+  ``''''''``asio::awaitable<void> get_daytime(std::string host)
+  ``''''''``{
+  ``''''''``  auto executor = co_await asio::this_coro::executor;
+
+As in tutorial Daytime.1, we use an [link asio.reference.ip__tcp.resolver ip::tcp::resolver] object to turn the server name into a list of endpoints. This time the coroutine waits for [link asio.reference.ip__basic_resolver.async_resolve ip::tcp::resolver::async_resolve()] to complete.
+
+
+
+  ``''''''``  tcp::resolver resolver(executor);
+  ``''''''``  tcp::resolver::results_type endpoints =
+  ``''''''``    co_await resolver.async_resolve(host, "daytime");
+
+Next we create and connect the socket. The asio::async\_connect() function tries each endpoint in turn, just as asio::connect() did.
+
+We supply the asio::cancel\_after completion token adapter, which adds a timeout to the operation. If the connection has not been established within 10 seconds, the operation is cancelled and fails with the asio::error::operation\_aborted error. We have not given asio::cancel\_after a completion token to wrap, so it uses the operation's default completion token, asio::deferred. The coroutine can still wait for the result using `co_await`.
+
+
+
+  ``''''''``  tcp::socket socket(executor);
+  ``''''''``  co_await asio::async_connect(socket, endpoints,
+  ``''''''``      asio::cancel_after(asio::chrono::seconds(10)));
+
+Since an operation called without a completion token returns a deferred operation, the same thing can also be written using the pipe operator:
+
+
+  ``''''''``co_await (asio::async_connect(socket, endpoints)
+  ``''''''``    | asio::cancel_after(asio::chrono::seconds(10)));
+
+
+
+The pipe operator passes the completion token on its right to the deferred operation on its left. The parentheses are required because `co_await` binds more tightly than the pipe operator.
+
+The timeout's wait runs in parallel with the operation, so asio::cancel\_after requires the operation to be performed within an implicit or explicit strand. Calling asio::io\_context::run() from only one thread, as this program does, provides an implicit strand.
+
+The connection is open. All we need to do now is read the response from the daytime service. Each read is given its own 10 second timeout.
+
+
+
+  ``''''''``  try
+  ``''''''``  {
+  ``''''''``    for (;;)
+  ``''''''``    {
+  ``''''''``      std::array<char, 128> buf;
+
+  ``''''''``      size_t len = co_await socket.async_read_some(asio::buffer(buf),
+  ``''''''``          asio::cancel_after(asio::chrono::seconds(10)));
+
+  ``''''''``      std::cout.write(buf.data(), len);
+  ``''''''``    }
+  ``''''''``  }
+
+When the server closes the connection, the read fails with the asio::error::eof error. In a coroutine this error is thrown as an exception, which is how the loop ends. We catch the exception and rethrow any other error, such as the asio::error::operation\_aborted error from a read that has timed out.
+
+
+  ``''''''``  catch (std::system_error& e)
+  ``''''''``  {
+  ``''''''``    if (e.code() != asio::error::eof)
+  ``''''''``      throw; // Some other error.
+  ``''''''``  }
+  ``''''''``}
+
+The `main` function checks the command line arguments and creates the 
+[link asio.reference.io_context io_context] object, as in tutorial Daytime.1.
+
+
+
+  ``''''''``int main(int argc, char* argv[])
+  ``''''''``{
+  ``''''''``  try
+  ``''''''``  {
+  ``''''''``    if (argc != 2)
+  ``''''''``    {
+  ``''''''``      std::cerr << "Usage: client <host>" << std::endl;
+  ``''''''``      return 1;
+  ``''''''``    }
+
+  ``''''''``    asio::io_context io_context;
+
+We start the coroutine using asio::co\_spawn(), with the same completion handler as in tutorial Daytime.8. If the coroutine ends with an exception, it is rethrown from asio::io\_context::run().
+
+
+
+  ``''''''``    asio::co_spawn(io_context, get_daytime(argv[1]),
+  ``''''''``        [](std::exception_ptr e)
+  ``''''''``        {
+  ``''''''``          if (e)
+  ``''''''``            std::rethrow_exception(e);
+  ``''''''``        });
+
+  ``''''''``    io_context.run();
+
+Finally, handle any exceptions that may have been thrown.
+
+
+  ``''''''``  }
+  ``''''''``  catch (std::exception& e)
+  ``''''''``  {
+  ``''''''``    std::cerr << e.what() << std::endl;
+  ``''''''``  }
+
+  ``''''''``  return 0;
+  ``''''''``}
+
+See the [link asio.tutorial.tutdaytime9.src full source listing]
+
+Return to the [link asio.tutorial tutorial index]
+
+Previous: [link asio.tutorial.tutdaytime8 Daytime.8 - An asynchronous TCP daytime server using coroutines]
+
+Next: [link asio.tutorial.tutdaytime10 Daytime.10 - An asynchronous TCP daytime client using as_tuple]
+
+
+
+[section:src Source listing for Daytime.9]
+
+
+  ``''''''``//
+  ``''''''``// client.cpp
+  ``''''''``// ~~~~~~~~~~
+  ``''''''``//
+  ``''''''``// Copyright (c) 2003-2026 Christopher M. Kohlhoff (chris at kohlhoff dot com)
+  ``''''''``//
+  ``''''''``// Distributed under the Boost Software License, Version 1.0. (See accompanying
+  ``''''''``// file LICENSE_1_0.txt or copy at http://www.boost.org/LICENSE_1_0.txt)
+  ``''''''``//
+
+  ``''''''``#include <array>
+  ``''''''``#include <exception>
+  ``''''''``#include <iostream>
+  ``''''''``#include <string>
+  ``''''''``#include <asio.hpp>
+
+  ``''''''``using asio::ip::tcp;
+
+  ``''''''``asio::awaitable<void> get_daytime(std::string host)
+  ``''''''``{
+  ``''''''``  auto executor = co_await asio::this_coro::executor;
+
+  ``''''''``  tcp::resolver resolver(executor);
+  ``''''''``  tcp::resolver::results_type endpoints =
+  ``''''''``    co_await resolver.async_resolve(host, "daytime");
+
+  ``''''''``  tcp::socket socket(executor);
+  ``''''''``  co_await asio::async_connect(socket, endpoints,
+  ``''''''``      asio::cancel_after(asio::chrono::seconds(10)));
+
+  ``''''''``  try
+  ``''''''``  {
+  ``''''''``    for (;;)
+  ``''''''``    {
+  ``''''''``      std::array<char, 128> buf;
+
+  ``''''''``      size_t len = co_await socket.async_read_some(asio::buffer(buf),
+  ``''''''``          asio::cancel_after(asio::chrono::seconds(10)));
+
+  ``''''''``      std::cout.write(buf.data(), len);
+  ``''''''``    }
+  ``''''''``  }
+  ``''''''``  catch (std::system_error& e)
+  ``''''''``  {
+  ``''''''``    if (e.code() != asio::error::eof)
+  ``''''''``      throw; // Some other error.
+  ``''''''``  }
+  ``''''''``}
+
+  ``''''''``int main(int argc, char* argv[])
+  ``''''''``{
+  ``''''''``  try
+  ``''''''``  {
+  ``''''''``    if (argc != 2)
+  ``''''''``    {
+  ``''''''``      std::cerr << "Usage: client <host>" << std::endl;
+  ``''''''``      return 1;
+  ``''''''``    }
+
+  ``''''''``    asio::io_context io_context;
+
+  ``''''''``    asio::co_spawn(io_context, get_daytime(argv[1]),
+  ``''''''``        [](std::exception_ptr e)
+  ``''''''``        {
+  ``''''''``          if (e)
+  ``''''''``            std::rethrow_exception(e);
+  ``''''''``        });
+
+  ``''''''``    io_context.run();
+  ``''''''``  }
+  ``''''''``  catch (std::exception& e)
+  ``''''''``  {
+  ``''''''``    std::cerr << e.what() << std::endl;
+  ``''''''``  }
+
+  ``''''''``  return 0;
+  ``''''''``}
+
+Return to [link asio.tutorial.tutdaytime9 Daytime.9 - An asynchronous TCP daytime client with timeouts]
+
+[endsect]
+
+[endsect]
+
+[section:tutdaytime10 Daytime.10 - An asynchronous TCP daytime client using as_tuple]
+
+In this tutorial we will change the client from tutorial Daytime.9 to use the asio::as\_tuple completion token adapter, so that the end of the response is detected without an exception. This tutorial program requires a compiler that supports C++20 coroutines.
+
+
+  ``''''''``#include <array>
+  ``''''''``#include <exception>
+  ``''''''``#include <iostream>
+  ``''''''``#include <string>
+  ``''''''``#include <asio.hpp>
+
+  ``''''''``using asio::ip::tcp;
+
+The beginning of the `get_daytime()` coroutine is unchanged from tutorial Daytime.9. A failure to resolve the server name or to connect to the server is still thrown as an exception.
+
+
+
+  ``''''''``asio::awaitable<void> get_daytime(std::string host)
+  ``''''''``{
+  ``''''''``  auto executor = co_await asio::this_coro::executor;
+
+  ``''''''``  tcp::resolver resolver(executor);
+  ``''''''``  tcp::resolver::results_type endpoints =
+  ``''''''``    co_await resolver.async_resolve(host, "daytime");
+
+  ``''''''``  tcp::socket socket(executor);
+  ``''''''``  co_await asio::async_connect(socket, endpoints,
+  ``''''''``      asio::cancel_after(asio::chrono::seconds(10)));
+
+The read loop no longer needs a `try` block.
+
+
+
+  ``''''''``  for (;;)
+  ``''''''``  {
+  ``''''''``    std::array<char, 128> buf;
+
+  ``''''''``    auto [error, len] = co_await socket.async_read_some(asio::buffer(buf),
+  ``''''''``        asio::as_tuple(asio::cancel_after(asio::chrono::seconds(10))));
+
+The asio::as\_tuple adapter packages the results of the operation into a single `std::tuple`, and an error is no longer thrown as an exception. The [link asio.reference.basic_stream_socket.async_read_some ip::tcp::socket::async_read_some()] operation completes with an error code and the number of bytes transferred, so the `co_await` expression produces a tuple of a `std::error_code` and a `std::size_t`. We unpack these using a structured binding.
+
+In this program asio::as\_tuple wraps asio::cancel\_after, which in turn wraps the operation's default completion token. A read that times out produces the asio::error::operation\_aborted error, and this is delivered in the tuple. Using the pipe operator, the same operation could be written as:
+
+
+  ``''''''``auto [error, len] = co_await (socket.async_read_some(asio::buffer(buf))
+  ``''''''``    | asio::cancel_after(asio::chrono::seconds(10)) | asio::as_tuple);
+
+
+
+The error is now tested in the same way as in tutorial Daytime.1. When the server closes the connection, the read completes with the asio::error::eof error and we leave the loop. Any other error, including a timeout, is thrown as an exception.
+
+
+
+  ``''''''``    if (error == asio::error::eof)
+  ``''''''``      break; // Connection closed cleanly by peer.
+  ``''''''``    else if (error)
+  ``''''''``      throw std::system_error(error); // Some other error.
+
+  ``''''''``    std::cout.write(buf.data(), len);
+  ``''''''``  }
+  ``''''''``}
+
+The `main` function is unchanged from tutorial Daytime.9.
+
+
+
+  ``''''''``int main(int argc, char* argv[])
+  ``''''''``{
+  ``''''''``  try
+  ``''''''``  {
+  ``''''''``    if (argc != 2)
+  ``''''''``    {
+  ``''''''``      std::cerr << "Usage: client <host>" << std::endl;
+  ``''''''``      return 1;
+  ``''''''``    }
+
+  ``''''''``    asio::io_context io_context;
+
+  ``''''''``    asio::co_spawn(io_context, get_daytime(argv[1]),
+  ``''''''``        [](std::exception_ptr e)
+  ``''''''``        {
+  ``''''''``          if (e)
+  ``''''''``            std::rethrow_exception(e);
+  ``''''''``        });
+
+  ``''''''``    io_context.run();
+  ``''''''``  }
+  ``''''''``  catch (std::exception& e)
+  ``''''''``  {
+  ``''''''``    std::cerr << e.what() << std::endl;
+  ``''''''``  }
+
+  ``''''''``  return 0;
+  ``''''''``}
+
+See the [link asio.tutorial.tutdaytime10.src full source listing]
+
+Return to the [link asio.tutorial tutorial index]
+
+Previous: [link asio.tutorial.tutdaytime9 Daytime.9 - An asynchronous TCP daytime client with timeouts]
+
+
+
+[section:src Source listing for Daytime.10]
+
+
+  ``''''''``//
+  ``''''''``// client.cpp
+  ``''''''``// ~~~~~~~~~~
+  ``''''''``//
+  ``''''''``// Copyright (c) 2003-2026 Christopher M. Kohlhoff (chris at kohlhoff dot com)
+  ``''''''``//
+  ``''''''``// Distributed under the Boost Software License, Version 1.0. (See accompanying
+  ``''''''``// file LICENSE_1_0.txt or copy at http://www.boost.org/LICENSE_1_0.txt)
+  ``''''''``//
+
+  ``''''''``#include <array>
+  ``''''''``#include <exception>
+  ``''''''``#include <iostream>
+  ``''''''``#include <string>
+  ``''''''``#include <asio.hpp>
+
+  ``''''''``using asio::ip::tcp;
+
+  ``''''''``asio::awaitable<void> get_daytime(std::string host)
+  ``''''''``{
+  ``''''''``  auto executor = co_await asio::this_coro::executor;
+
+  ``''''''``  tcp::resolver resolver(executor);
+  ``''''''``  tcp::resolver::results_type endpoints =
+  ``''''''``    co_await resolver.async_resolve(host, "daytime");
+
+  ``''''''``  tcp::socket socket(executor);
+  ``''''''``  co_await asio::async_connect(socket, endpoints,
+  ``''''''``      asio::cancel_after(asio::chrono::seconds(10)));
+
+  ``''''''``  for (;;)
+  ``''''''``  {
+  ``''''''``    std::array<char, 128> buf;
+
+  ``''''''``    auto [error, len] = co_await socket.async_read_some(asio::buffer(buf),
+  ``''''''``        asio::as_tuple(asio::cancel_after(asio::chrono::seconds(10))));
+
+  ``''''''``    if (error == asio::error::eof)
+  ``''''''``      break; // Connection closed cleanly by peer.
+  ``''''''``    else if (error)
+  ``''''''``      throw std::system_error(error); // Some other error.
+
+  ``''''''``    std::cout.write(buf.data(), len);
+  ``''''''``  }
+  ``''''''``}
+
+  ``''''''``int main(int argc, char* argv[])
+  ``''''''``{
+  ``''''''``  try
+  ``''''''``  {
+  ``''''''``    if (argc != 2)
+  ``''''''``    {
+  ``''''''``      std::cerr << "Usage: client <host>" << std::endl;
+  ``''''''``      return 1;
+  ``''''''``    }
+
+  ``''''''``    asio::io_context io_context;
+
+  ``''''''``    asio::co_spawn(io_context, get_daytime(argv[1]),
+  ``''''''``        [](std::exception_ptr e)
+  ``''''''``        {
+  ``''''''``          if (e)
+  ``''''''``            std::rethrow_exception(e);
+  ``''''''``        });
+
+  ``''''''``    io_context.run();
+  ``''''''``  }
+  ``''''''``  catch (std::exception& e)
+  ``''''''``  {
+  ``''''''``    std::cerr << e.what() << std::endl;
+  ``''''''``  }
+
+  ``''''''``  return 0;
+  ``''''''``}
+
+Return to [link asio.tutorial.tutdaytime10 Daytime.10 - An asynchronous TCP daytime client using as_tuple]
 
 [endsect]
 
