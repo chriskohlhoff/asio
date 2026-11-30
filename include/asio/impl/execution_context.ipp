@@ -55,7 +55,21 @@ execution_context::execution_context(allocator_impl_base* alloc,
         detail::allocate_object<detail::service_registry>(
           allocator<void>(*this), *this))
 {
-  initial_services.make(*this);
+#if !defined(ASIO_NO_EXCEPTIONS)
+  try
+#endif // !defined(ASIO_NO_EXCEPTIONS)
+  {
+    initial_services.make(*this);
+  }
+#if !defined(ASIO_NO_EXCEPTIONS)
+  catch (...)
+  {
+    shutdown();
+    destroy();
+    detail::deallocate_object(allocator<void>(*this), service_registry_);
+    throw;
+  }
+#endif // !defined(ASIO_NO_EXCEPTIONS)
 }
 
 execution_context::~execution_context()
