@@ -21,6 +21,13 @@ simple asynchronous timers.
 \li \ref tuttimer4
 \li \ref tuttimer5
 
+The final tutorial programs in this section show how to use completion tokens,
+and how to rewrite the timers using C++20 coroutines.
+
+\li \ref tuttimer6
+\li \ref tuttimer7
+\li \ref tuttimer8
+
 \section tutdaytime Introduction to Sockets
 
 The tutorial programs in this section show how to use asio to develop simple
@@ -40,9 +47,17 @@ The next three tutorial programs implement the daytime protocol using UDP.
 \li \ref tutdaytime5
 \li \ref tutdaytime6
 
-The last tutorial program in this section demonstrates how asio allows the TCP
+The next tutorial program in this section demonstrates how asio allows the TCP
 and UDP servers to be easily combined into a single program.
 
 \li \ref tutdaytime7
+
+The remaining tutorial programs in this section rewrite the TCP server and
+client using C++20 coroutines, and show how to add timeouts to operations and
+test for errors without exceptions.
+
+\li \ref tutdaytime8
+\li \ref tutdaytime9
+\li \ref tutdaytime10
 
 */

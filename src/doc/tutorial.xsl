@@ -355,6 +355,11 @@
       <xsl:value-of select="."/>
       <xsl:text>]</xsl:text>
     </xsl:when>
+    <xsl:when test="$refid = 'completion_token_adapters'">
+      <xsl:text>[link asio.overview.composition.token_adapters </xsl:text>
+      <xsl:value-of select="."/>
+      <xsl:text>]</xsl:text>
+    </xsl:when>
     <xsl:when test="count(/doxygen/compounddef[@id=$refid]) &gt; 0">
       <xsl:text>[link asio.tutorial.</xsl:text>
       <xsl:choose>
@@ -406,6 +411,22 @@
         </xsl:call-template>
       </xsl:variable>
       <xsl:choose>
+        <xsl:when test="not(contains(., '::')) and count(document('reference.tags')/tagfile/compound[@kind='namespace' and (name='asio' or starts-with(name, 'asio::'))]/member[anchor=$anchor]) &gt; 0">
+          <xsl:for-each select="document('reference.tags')/tagfile/compound[@kind='namespace' and (name='asio' or starts-with(name, 'asio::'))]/member[anchor=$anchor]">
+            <xsl:variable name="id">
+              <xsl:call-template name="make-id">
+                <xsl:with-param name="name">
+                  <xsl:call-template name="strip-asio-ns">
+                    <xsl:with-param name="name" select="concat(../name, '::', name)"/>
+                  </xsl:call-template>
+                </xsl:with-param>
+              </xsl:call-template>
+            </xsl:variable>
+            <xsl:text>[link asio.reference.</xsl:text>
+            <xsl:value-of select="$id"/>
+            <xsl:text> </xsl:text><xsl:value-of select="$text"/><xsl:text>]</xsl:text>
+          </xsl:for-each>
+        </xsl:when>
         <xsl:when test="count(document('reference.tags')/tagfile/compound[@kind='class']/member[anchor=$anchor]) &gt; 0">
           <xsl:for-each select="document('reference.tags')/tagfile/compound[@kind='class']/member[anchor=$anchor]">
             <xsl:variable name="scope">

@@ -340,6 +340,7 @@ CPP11_EXAMPLE_EXES = \
 	examples\cpp11\tutorial\timer3\timer.exe \
 	examples\cpp11\tutorial\timer4\timer.exe \
 	examples\cpp11\tutorial\timer5\timer.exe \
+	examples\cpp11\tutorial\timer6\timer.exe \
 	examples\cpp11\tutorial\daytime1\client.exe \
 	examples\cpp11\tutorial\daytime2\server.exe \
 	examples\cpp11\tutorial\daytime3\server.exe \
@@ -482,6 +483,9 @@ tests\unit\trampoline.exe: tests\unit\trampoline.cpp
 	$(CL_EXE) -Fe$@ -Fo$(<:.cpp=.obj) $(CXXFLAGS) $(DEFINES) $< $(LIBS) -link -opt:ref
 
 {examples\cpp11\tutorial\timer5}.cpp{examples\cpp11\tutorial\timer5}.exe:
+	$(CL_EXE) -Fe$@ -Fo$(<:.cpp=.obj) $(CXXFLAGS) $(DEFINES) $< $(LIBS) -link -opt:ref
+
+{examples\cpp11\tutorial\timer6}.cpp{examples\cpp11\tutorial\timer6}.exe:
 	$(CL_EXE) -Fe$@ -Fo$(<:.cpp=.obj) $(CXXFLAGS) $(DEFINES) $< $(LIBS) -link -opt:ref
 
 {examples\cpp11\tutorial\daytime1}.cpp{examples\cpp11\tutorial\daytime1}.exe:

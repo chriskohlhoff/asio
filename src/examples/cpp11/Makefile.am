@@ -78,6 +78,7 @@ noinst_PROGRAMS = \
 	tutorial/timer3/timer \
 	tutorial/timer4/timer \
 	tutorial/timer5/timer \
+	tutorial/timer6/timer \
 	tutorial/daytime1/client \
 	tutorial/daytime2/server \
 	tutorial/daytime3/server \
@@ -265,6 +266,7 @@ tutorial_timer2_timer_SOURCES = tutorial/timer2/timer.cpp
 tutorial_timer3_timer_SOURCES = tutorial/timer3/timer.cpp
 tutorial_timer4_timer_SOURCES = tutorial/timer4/timer.cpp
 tutorial_timer5_timer_SOURCES = tutorial/timer5/timer.cpp
+tutorial_timer6_timer_SOURCES = tutorial/timer6/timer.cpp
 tutorial_daytime1_client_SOURCES = tutorial/daytime1/client.cpp
 tutorial_daytime2_server_SOURCES = tutorial/daytime2/server.cpp
 tutorial_daytime3_server_SOURCES = tutorial/daytime3/server.cpp

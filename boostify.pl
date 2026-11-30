@@ -859,6 +859,7 @@ sub copy_examples
       "src/examples/cpp11/tutorial/timer3",
       "src/examples/cpp11/tutorial/timer4",
       "src/examples/cpp11/tutorial/timer5",
+      "src/examples/cpp11/tutorial/timer6",
       "src/examples/cpp11/type_erasure",
       "src/examples/cpp11/windows",
       "src/examples/cpp14/deferred",
@@ -874,6 +875,11 @@ sub copy_examples
       "src/examples/cpp20/invocation",
       "src/examples/cpp20/operations",
       "src/examples/cpp20/services",
+      "src/examples/cpp20/tutorial/daytime8",
+      "src/examples/cpp20/tutorial/daytime9",
+      "src/examples/cpp20/tutorial/daytime10",
+      "src/examples/cpp20/tutorial/timer7",
+      "src/examples/cpp20/tutorial/timer8",
       "src/examples/cpp20/type_erasure");
 
   our $boost_dir;

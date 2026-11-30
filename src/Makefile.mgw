@@ -260,6 +260,7 @@ CPP11_EXAMPLE_EXES = \
 	examples/cpp11/tutorial/timer3/timer.exe \
 	examples/cpp11/tutorial/timer4/timer.exe \
 	examples/cpp11/tutorial/timer5/timer.exe \
+	examples/cpp11/tutorial/timer6/timer.exe \
 	examples/cpp11/tutorial/daytime1/client.exe \
 	examples/cpp11/tutorial/daytime2/server.exe \
 	examples/cpp11/tutorial/daytime3/server.exe \

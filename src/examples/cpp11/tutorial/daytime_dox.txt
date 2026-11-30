@@ -101,7 +101,7 @@ server applications.
 
 \until asio::io_context
 
-A asio::ip::tcp::acceptor object needs to be created to listen
+An asio::ip::tcp::acceptor object needs to be created to listen
 for new connections. It is initialised to listen on TCP port 13, for IP version 4.
 
 \until tcp::acceptor
@@ -394,8 +394,8 @@ The function <tt>handle_receive()</tt> will service the client request.
 
 The <tt>error</tt> parameter contains the result of the asynchronous operation.
 Since we only provide the 1-byte <tt>recv_buffer_</tt> to contain the client's
-request, the asio::io_context object would return an error if the client sent
-anything larger. We can ignore such an error if it comes up.
+request, if the client sends anything larger, the datagram is truncated to fit
+the buffer.
 
 \until {
 
@@ -487,7 +487,8 @@ Similarly, this next class is taken from the
 
 See the \ref tutdaytime7src "full source listing" \n
 Return to the \ref index "tutorial index" \n
-Previous: \ref tutdaytime6
+Previous: \ref tutdaytime6 \n
+Next: \ref tutdaytime8
 
 */
 
@@ -495,4 +496,264 @@ Previous: \ref tutdaytime6
 \page tutdaytime7src Source listing for Daytime.7
 \include daytime7/server.cpp
 Return to \ref tutdaytime7
+*/
+
+/**
+\page tutdaytime8 Daytime.8 - An asynchronous TCP daytime server using coroutines
+
+In this tutorial we will rewrite the asynchronous TCP daytime server from
+tutorial Daytime.3 using coroutines. This tutorial program requires a compiler
+that supports C++20 coroutines.
+
+\dontinclude daytime8/server.cpp
+\skip #include
+
+\until using
+
+We use the same <tt>make_daytime_string()</tt> function as before to create the
+string to be sent back to the client.
+
+\until }
+
+The <tt>serve()</tt> coroutine takes the place of the <tt>tcp_connection</tt>
+class. It is given the socket for a newly accepted connection. The socket is
+passed by value so that the coroutine owns it. A reference would not remain
+valid while the coroutine is suspended.
+
+\until {
+
+In tutorial Daytime.3 the data to be sent was stored in the class member
+<tt>message_</tt>, because it had to remain valid until the asynchronous
+operation was complete. A local variable is now enough, since the coroutine's
+local variables are kept alive while it is suspended.
+
+\until make_daytime_string
+
+We call asio::async_write(), rather than
+asio::ip::tcp::socket::async_write_some(), to ensure that the entire block of
+data is sent. We omit the completion token, so asio::async_write() returns a
+deferred operation, and we wait for it using <tt>co_await</tt>.
+
+\until }
+
+Once the write has finished, the coroutine returns, and the socket is closed
+when it is destroyed. You will notice that there is no need for
+<tt>shared_ptr</tt> or <tt>enable_shared_from_this</tt>.
+
+The <tt>listener()</tt> coroutine takes the place of the <tt>tcp_server</tt>
+class. It uses the coroutine's executor to construct an acceptor that listens
+on TCP port 13.
+
+\until tcp::acceptor
+
+The <tt>start_accept()</tt> and <tt>handle_accept()</tt> functions from
+tutorial Daytime.3 become a single loop. Each time around the loop, the
+coroutine waits for a new connection. When
+asio::ip::tcp::acceptor::async_accept() is called without a socket argument, it
+delivers the new socket as the result of the operation.
+
+\until async_accept
+
+We then call asio::co_spawn() to start a new coroutine that serves the client.
+The socket is moved into the new coroutine, and the listener goes straight back
+to accepting the next connection. We are not interested in the result, so we
+pass asio::detached.
+
+\until }
+\until }
+
+The <tt>main</tt> function begins by creating the asio::io_context object.
+
+\until asio::io_context
+
+We start the listener using asio::co_spawn(). This time we pass a completion
+handler, so that an error in the listener is not silently discarded. If the
+coroutine ends with an exception, the handler rethrows it. The exception then
+propagates out of asio::io_context::run() and is caught in <tt>main</tt>.
+
+\until });
+
+Run the asio::io_context object so that it will perform asynchronous
+operations on your behalf.
+
+\until return 0;
+\until }
+
+See the \ref tutdaytime8src "full source listing" \n
+Return to the \ref index "tutorial index" \n
+Previous: \ref tutdaytime7 \n
+Next: \ref tutdaytime9
+
+*/
+
+/**
+\page tutdaytime8src Source listing for Daytime.8
+\include daytime8/server.cpp
+Return to \ref tutdaytime8
+*/
+
+/**
+\page tutdaytime9 Daytime.9 - An asynchronous TCP daytime client with timeouts
+
+In this tutorial we will rewrite the synchronous TCP daytime client from
+tutorial Daytime.1 as a coroutine, and add timeouts so that the client does not
+wait forever for a server that fails to respond. This tutorial program requires
+a compiler that supports C++20 coroutines.
+
+\dontinclude daytime9/client.cpp
+\skip #include
+
+\until using
+
+The work of the client is done by a coroutine called <tt>get_daytime()</tt>,
+which is given the name of the server. We obtain the executor that the
+coroutine is running on, which we will use to construct the I/O objects.
+
+\until this_coro::executor
+
+As in tutorial Daytime.1, we use an asio::ip::tcp::resolver object to turn the
+server name into a list of endpoints. This time the coroutine waits for
+asio::ip::tcp::resolver::async_resolve() to complete.
+
+\until async_resolve
+
+Next we create and connect the socket. The asio::async_connect() function tries
+each endpoint in turn, just as asio::connect() did.
+
+We supply the asio::cancel_after completion token adapter, which adds a
+timeout to the operation. If the connection has not been established within
+10 seconds, the operation is cancelled and fails with the
+asio::error::operation_aborted error. We have not given asio::cancel_after a
+completion token to wrap, so it uses the operation's default completion token,
+asio::deferred. The coroutine can still wait for the result using
+<tt>co_await</tt>.
+
+\until cancel_after
+
+Since an operation called without a completion token returns a deferred
+operation, the same thing can also be written using the pipe operator:
+
+\code
+  co_await (asio::async_connect(socket, endpoints)
+      | asio::cancel_after(asio::chrono::seconds(10)));
+\endcode
+
+The pipe operator passes the completion token on its right to the deferred
+operation on its left. The parentheses are required because <tt>co_await</tt>
+binds more tightly than the pipe operator.
+
+The timeout's wait runs in parallel with the operation, so asio::cancel_after
+requires the operation to be performed within an implicit or explicit strand.
+Calling asio::io_context::run() from only one thread, as this program does,
+provides an implicit strand.
+
+The connection is open. All we need to do now is read the response from the
+daytime service. Each read is given its own 10 second timeout.
+
+\until cancel_after
+\until }
+\until }
+
+When the server closes the connection, the read fails with the
+asio::error::eof error. In a coroutine this error is thrown as an exception,
+which is how the loop ends. We catch the exception and rethrow any other error,
+such as the asio::error::operation_aborted error from a read that has timed
+out.
+
+\until }
+\until }
+
+The <tt>main</tt> function checks the command line arguments and creates the
+asio::io_context object, as in tutorial Daytime.1.
+
+\until asio::io_context
+
+We start the coroutine using asio::co_spawn(), with the same completion handler
+as in tutorial Daytime.8. If the coroutine ends with an exception, it is
+rethrown from asio::io_context::run().
+
+\until run
+
+Finally, handle any exceptions that may have been thrown.
+
+\until }
+\until }
+\until }
+
+See the \ref tutdaytime9src "full source listing" \n
+Return to the \ref index "tutorial index" \n
+Previous: \ref tutdaytime8 \n
+Next: \ref tutdaytime10
+
+*/
+
+/**
+\page tutdaytime9src Source listing for Daytime.9
+\include daytime9/client.cpp
+Return to \ref tutdaytime9
+*/
+
+/**
+\page tutdaytime10 Daytime.10 - An asynchronous TCP daytime client using as_tuple
+
+In this tutorial we will change the client from tutorial Daytime.9 to use the
+asio::as_tuple completion token adapter, so that the end of the response is
+detected without an exception. This tutorial program requires a compiler that
+supports C++20 coroutines.
+
+\dontinclude daytime10/client.cpp
+\skip #include
+
+\until using
+
+The beginning of the <tt>get_daytime()</tt> coroutine is unchanged from
+tutorial Daytime.9. A failure to resolve the server name or to connect to the
+server is still thrown as an exception.
+
+\until cancel_after
+
+The read loop no longer needs a <tt>try</tt> block.
+
+\until as_tuple
+
+The asio::as_tuple adapter packages the results of the operation into a single
+<tt>std::tuple</tt>, and an error is no longer thrown as an exception. The
+asio::ip::tcp::socket::async_read_some() operation completes with an error code
+and the number of bytes transferred, so the <tt>co_await</tt> expression
+produces a tuple of a <tt>std::error_code</tt> and a <tt>std::size_t</tt>. We
+unpack these using a structured binding.
+
+In this program asio::as_tuple wraps asio::cancel_after, which in turn wraps
+the operation's default completion token. A read that times out produces the
+asio::error::operation_aborted error, and this is delivered in the tuple. Using
+the pipe operator, the same operation could be written as:
+
+\code
+  auto [error, len] = co_await (socket.async_read_some(asio::buffer(buf))
+      | asio::cancel_after(asio::chrono::seconds(10)) | asio::as_tuple);
+\endcode
+
+The error is now tested in the same way as in tutorial Daytime.1. When the
+server closes the connection, the read completes with the asio::error::eof
+error and we leave the loop. Any other error, including a timeout, is thrown as
+an exception.
+
+\until }
+\until }
+
+The <tt>main</tt> function is unchanged from tutorial Daytime.9.
+
+\until return 0;
+\until }
+
+See the \ref tutdaytime10src "full source listing" \n
+Return to the \ref index "tutorial index" \n
+Previous: \ref tutdaytime9
+
+*/
+
+/**
+\page tutdaytime10src Source listing for Daytime.10
+\include daytime10/client.cpp
+Return to \ref tutdaytime10
 */

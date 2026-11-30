@@ -192,7 +192,7 @@ program when the timer fires for the sixth time.
 
 \until asio::steady_timer
 
-As in Step 4, when making the call to
+As before, when making the call to
 asio::steady_timer::async_wait() from <tt>main</tt> we bind the additional
 parameters needed for the <tt>print</tt> function.
 
@@ -358,7 +358,7 @@ tutorial, the shared resources used by the handlers (<tt>print1</tt> and
 
 The <tt>main</tt> function now causes asio::io_context::run() to
 be called from two threads: the main thread and one additional thread. This is
-accomplished using an asio::thread object.
+accomplished using a <tt>std::thread</tt> object.
 
 Just as it would with a call from a single thread, concurrent calls to
 asio::io_context::run() will continue to execute while there is "work" left to
@@ -371,6 +371,7 @@ completed.
 See the \ref tuttimer5src "full source listing" \n
 Return to the \ref index "tutorial index" \n
 Previous: \ref tuttimer4 \n
+Next: \ref tuttimer6
 
 */
 
@@ -378,4 +379,230 @@ Previous: \ref tuttimer4 \n
 \page tuttimer5src Source listing for Timer.5
 \include timer5/timer.cpp
 Return to \ref tuttimer5
+*/
+
+/**
+\page tuttimer6 Timer.6 - Using completion tokens
+
+This tutorial program returns to the asynchronous wait from tutorial Timer.2,
+to show that a completion handler is only one of the ways in which the result
+of an asynchronous operation may be delivered. The program should execute
+identically to the tutorial program from tutorial Timer.2.
+
+\dontinclude timer6/timer.cpp
+\skip #include
+
+\until asio.hpp
+
+As in tutorial Timer.2, we define a function called <tt>print</tt> to be called
+when the asynchronous wait finishes.
+
+\until asio::steady_timer
+
+In tutorial Timer.2 we learnt that using asio's asynchronous functionality means
+supplying a @ref completion_token. The completion token is always the final
+argument to the initiating function, and it determines both how the result is
+delivered and what the initiating function returns. When we passed the
+<tt>print</tt> function to asio::steady_timer::async_wait(), the completion
+token was the completion handler itself.
+
+In this program we pass the asio::eager completion token instead. The wait is
+still started immediately, but asio::steady_timer::async_wait() now returns an
+object that represents the wait in progress. The result of the wait is held
+until we supply a completion handler.
+
+\until asio::eager
+
+Next we invoke the returned object with the same <tt>print</tt> function. The
+object may only be invoked once, and it must be invoked as an rvalue, so we use
+<tt>std::move</tt>. Nothing happens between the two calls in this program, but
+other work could be done there while the wait is in progress.
+
+\until print
+
+Had we passed asio::deferred instead, the call to
+asio::steady_timer::async_wait() would not have started the wait. It would
+instead return an object that starts the wait when it is invoked with a
+completion token.
+
+There are many other kinds of @ref completion_token, allowing the result to be
+delivered to a @ref asio::use_future "future", or to be waited for by a
+@ref asio::co_spawn "coroutine", for example. There are also
+@ref completion_token_adapters, which wrap another completion token to modify
+its behaviour, such as to deliver an error into a <tt>std::error_code</tt>
+variable instead of throwing an exception, or to add a timeout to the operation.
+
+Most asynchronous operations in asio have a default completion token, which is
+used when the completion token argument is omitted. This is normally
+asio::deferred, so a call written as <tt>t.async_wait()</tt> returns a deferred
+operation. In tutorial Timer.7 you will see that a coroutine is able to wait for
+such an operation directly.
+
+Finally, we call the asio::io_context::run() member function.
+
+\skip run
+\until }
+
+See the \ref tuttimer6src "full source listing" \n
+Return to the \ref index "tutorial index" \n
+Previous: \ref tuttimer5 \n
+Next: \ref tuttimer7
+
+*/
+
+/**
+\page tuttimer6src Source listing for Timer.6
+\include timer6/timer.cpp
+Return to \ref tuttimer6
+*/
+
+/**
+\page tuttimer7 Timer.7 - Using a coroutine to implement a repeating timer
+
+In this tutorial we will rewrite the repeating timer from tutorial Timer.3 as a
+coroutine. The program should execute identically to the tutorial program from
+tutorial Timer.3. This tutorial program requires a compiler that supports C++20
+coroutines.
+
+In tutorials Timer.3 to Timer.5 each completion handler started the next
+asynchronous wait, so the timer and the counter had to be stored outside the
+handler. In tutorial Timer.3 we bound pointers to them into the handler, and in
+tutorial Timer.4 we made them members of a class. In a coroutine they can be
+local variables, and the repeated wait becomes a loop.
+
+\dontinclude timer7/timer.cpp
+\skip #include
+
+\until asio.hpp
+
+We start by defining a coroutine called <tt>print</tt>. It does not produce a
+value, so its return type is asio::awaitable<void>.
+
+\until {
+
+The timer is now a local variable of the coroutine. To construct it we need an
+executor. We obtain the executor that the coroutine is running on by awaiting
+asio::this_coro::executor.
+
+\until seconds(1)
+
+The counter is also a local variable. We then wait for the timer to expire for
+the first time.
+
+In tutorial Timer.6 we saw that, when the completion token is omitted,
+asio::steady_timer::async_wait() returns a deferred operation. The coroutine
+waits for this operation using <tt>co_await</tt>, and is suspended until the
+wait completes. If the wait fails, the error is thrown as an exception.
+
+\until async_wait
+
+As in tutorial Timer.3, the program stops when the timer fires for the sixth
+time.
+
+\until {
+
+Inside the loop we print and increment the counter, move the expiry time along
+by one second, and wait for the timer again. When the wait completes, the
+coroutine continues with the next iteration of the loop.
+
+\until }
+
+You will note that the final value of the counter is now printed from within
+the coroutine, since the counter is one of its local variables.
+
+\until }
+
+The <tt>main</tt> function starts the coroutine by calling asio::co_spawn().
+The first argument is the io_context, which provides the executor that the
+coroutine will run on. The second argument is the result of calling
+<tt>print</tt>, which creates the coroutine without running it.
+
+The asio::co_spawn() function is itself an initiating function, so its final
+argument is a completion token. This token is used when the coroutine finishes.
+We are not interested in the result, so we pass asio::detached.
+
+\until detached
+
+The coroutine counts as "work" until it finishes, so the call to
+asio::io_context::run() will not return until the loop has ended.
+
+\until }
+
+See the \ref tuttimer7src "full source listing" \n
+Return to the \ref index "tutorial index" \n
+Previous: \ref tuttimer6 \n
+Next: \ref tuttimer8
+
+*/
+
+/**
+\page tuttimer7src Source listing for Timer.7
+\include timer7/timer.cpp
+Return to \ref tuttimer7
+*/
+
+/**
+\page tuttimer8 Timer.8 - Synchronising coroutines in multithreaded programs
+
+This tutorial demonstrates the use of the asio::strand class template to
+synchronise coroutines in a multithreaded program. It is a rewrite of the
+program from tutorial Timer.5. This tutorial program requires a compiler that
+supports C++20 coroutines.
+
+\dontinclude timer8/timer.cpp
+\skip #include
+
+\until asio.hpp
+
+In tutorial Timer.5 we needed a separate member function for each timer. Now
+that the timer is a local variable of the coroutine, a single coroutine
+function will serve for both timers. We pass it an <tt>id</tt> to use in its
+output, and a pointer to the counter that the two coroutines share.
+
+\until seconds(1)
+
+The loop is similar to the one in tutorial Timer.7, except that the counter is
+shared between the two coroutines, and each coroutine stops when the counter
+reaches 10.
+
+\until }
+\until }
+
+The <tt>main</tt> function declares the counter, then creates an
+asio::strand<asio::io_context::executor_type> object.
+
+\until make_strand
+
+We start both coroutines using asio::co_spawn(), passing the strand as the
+executor that they will run on. A coroutine is always resumed on its executor,
+so every part of each coroutine runs through the strand. Unlike tutorial
+Timer.5, there is no need to bind each completion handler to the strand using
+asio::bind_executor().
+
+The shared resources used by the coroutines are <tt>std::cout</tt> and the
+counter. By running both coroutines on the same strand, we are ensuring that
+they cannot execute concurrently.
+
+\until print(2
+
+As in tutorial Timer.5, asio::io_context::run() is called from two threads: the
+main thread and one additional thread. Both calls return once the coroutines
+have finished.
+
+\until join
+
+Finally, we print the final value of the counter.
+
+\until }
+
+See the \ref tuttimer8src "full source listing" \n
+Return to the \ref index "tutorial index" \n
+Previous: \ref tuttimer7
+
+*/
+
+/**
+\page tuttimer8src Source listing for Timer.8
+\include timer8/timer.cpp
+Return to \ref tuttimer8
 */

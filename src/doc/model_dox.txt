@@ -12,3 +12,7 @@
 /**
 \page completion_token completion token
 */
+
+/**
+\page completion_token_adapters completion token adapters
+*/
