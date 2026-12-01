@@ -8,9 +8,9 @@
 [section:AsyncRandomAccessWriteDevice Buffer-oriented asynchronous
 random-access write device requirements]
 
-In the table below, `a` denotes an asynchronous write stream object, `o`
-denotes an offset of type `boost::uint64_t`, `cb` denotes an object satisfying
-[link asio.reference.ConstBufferSequence constant buffer sequence]
+In the table below, `a` denotes an asynchronous random-access write device
+object, `o` denotes an offset of type `boost::uint64_t`, `cb` denotes an object
+satisfying [link asio.reference.ConstBufferSequence constant buffer sequence]
 requirements, and `h` denotes an object satisfying [link
 asio.reference.WriteHandler write handler] requirements.
 

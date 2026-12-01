@@ -329,7 +329,7 @@ alloc1)` returns an allocator that is equal to `alloc2`.
 typically implemented by specialising the associator traits for `f` so that they
 forward to the associator traits for `completion_handler`.]
 
-If an asynchonous operation completes immediately (that is, the operation
+If an asynchronous operation completes immediately (that is, the operation
 completes within the thread of execution calling the initiating function, and
 before the initiating function returns), the completion handler shall be
 submitted for execution as if by performing `post(ex1, std::move(f))`.

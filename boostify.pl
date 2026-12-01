@@ -10,6 +10,18 @@ sub print_line
 {
   my ($output, $line, $from, $lineno) = @_;
 
+  # Fix the article that precedes a name that is now qualified with boost::.
+  # In the tutorial's doxygen input, a class name becomes a link that is shown
+  # without its namespace, so only a template name keeps the boost:: prefix.
+  if ($from =~ /_dox\.txt$/)
+  {
+    $line =~ s/\b([Aa])n (boost::[\w:]+<)/$1 $2/g;
+  }
+  else
+  {
+    $line =~ s/\b([Aa])n ((?:\@c |\@ref |<tt>|`)?boost::)/$1 $2/g;
+  }
+
   # Warn if the resulting line is >80 characters wide.
   if (length($line) > 80)
   {

@@ -8,7 +8,7 @@
 [section:AsyncRandomAccessReadDevice Buffer-oriented asynchronous random-access
 read device requirements]
 
-In the table below, `a` denotes an asynchronous random access read device
+In the table below, `a` denotes an asynchronous random-access read device
 object, `o` denotes an offset of type `boost::uint64_t`, `mb` denotes an object
 satisfying [link asio.reference.MutableBufferSequence mutable buffer sequence]
 requirements, and `h` denotes an object satisfying [link

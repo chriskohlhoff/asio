@@ -19,7 +19,7 @@ A dynamic buffer type `X` shall satisfy the requirements of `MoveConstructible`
 (C++ Std, [moveconstructible]) types in addition to those listed below.
 
 In the table below, `X` denotes a dynamic buffer class, `x` denotes a
-value of type `X&`, `x1` denotes values of type `const X&`, and `n` denotes a
+value of type `X&`, `x1` denotes values of type `const X&`, `n` denotes a
 value of type `size_t`, and `u` denotes an identifier.
 
 [table DynamicBuffer_v1 requirements
@@ -83,10 +83,10 @@ value of type `size_t`, and `u` denotes an identifier.
   [
     [`x.consume(n)`]
     []
-    [Removes `n` bytes from beginning of the input sequence. If `n` is greater
-     than the size of the input sequence, the entire input sequence is removed.
-     All constant or mutable buffer sequences previously obtained using `data()`
-     or `prepare()` are invalidated.]
+    [Removes `n` bytes from the beginning of the input sequence. If `n` is
+     greater than the size of the input sequence, the entire input sequence is
+     removed. All constant or mutable buffer sequences previously obtained using
+     `data()` or `prepare()` are invalidated.]
   ]
 ]
 
