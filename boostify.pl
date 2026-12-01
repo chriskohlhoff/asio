@@ -10,6 +10,9 @@ sub print_line
 {
   my ($output, $line, $from, $lineno) = @_;
 
+  # Fix the article that precedes a name that is now qualified with boost::.
+  $line =~ s/\b([Aa])n ((?:\@c |\@ref |<tt>|`)?boost::)/$1 $2/g;
+
   # Warn if the resulting line is >80 characters wide.
   if (length($line) > 80)
   {

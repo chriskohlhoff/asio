@@ -154,7 +154,7 @@ a (possibly const) value of type `A` meeting the `Allocator` requirements
   ]
   [
     [`x1.context()`]
-    [`execution_context&`, or `E&` where `E` is a type that satifisfies the
+    [`execution_context&`, or `E&` where `E` is a type that satisfies the
      [link asio.reference.ExecutionContext `ExecutionContext`] requirements.]
     [Shall not exit via an exception.[br]
      [br]
@@ -178,7 +178,7 @@ a (possibly const) value of type `A` meeting the `Allocator` requirements
     []
     [Effects: Creates an object `f1` initialized with
      [^['DECAY_COPY]]`(forward<Func>(f))` (C++Std \[thread.decaycopy\]) in the
-     current thread of execution . Calls `f1()` at most once. The executor may
+     current thread of execution. Calls `f1()` at most once. The executor may
      block forward progress of the caller until `f1()` finishes execution.[br]
      [br]
      Executor implementations should use the supplied allocator to allocate any
