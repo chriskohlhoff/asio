@@ -295,6 +295,28 @@ functionality, and behaviour of Asio.
     ]
   ]
   [
+    [`ASIO_DISABLE_RECVMMSG_SENDMMSG`]
+    [
+      Explicitly disables use of `recvmmsg` and `sendmmsg` (or `recvmsg_x` and
+      `sendmsg_x` on macOS), so that multiple-datagram operations such as
+      `send_multiple()` and `receive_multiple()` transfer at most one datagram
+      per operation.
+    ]
+  ]
+  [
+    [`ASIO_RECVMMSG_SENDMMSG_MAX_BATCH`]
+    [
+      Determines the maximum number of datagrams, and the maximum total number
+      of buffers, that may be transferred in a single multiple-datagram
+      operation. The default value depends on the platform, and is listed in
+      the [link asio.overview.implementation Platform-Specific Implementation
+      Notes]. The value must not exceed 65536.
+
+      The native message and buffer arrays for each batch are stored on the
+      stack, so a smaller value may be used to reduce stack usage.
+    ]
+  ]
+  [
     [`ASIO_DISABLE_THREADS`]
     [
       Explicitly disables Asio's threading support, independent of whether or
