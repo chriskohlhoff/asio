@@ -34,6 +34,10 @@ Scatter-Gather:
 
 * At most `min(64,IOV_MAX)` buffers may be transferred in a single operation.
 
+* For multiple-datagram operations, such as `send_multiple()` and
+`receive_multiple()`, at most one datagram may be transferred in a single
+operation.
+
 
 [heading Linux Kernel 2.6]
 
@@ -55,6 +59,12 @@ configuration option].
 Scatter-Gather:
 
 * At most `min(64,IOV_MAX)` buffers may be transferred in a single operation.
+
+* For multiple-datagram operations, such as `send_multiple()` and
+`receive_multiple()`, at most `UIO_MAXIOV` datagrams, using at most
+`UIO_MAXIOV` buffers in total, may be transferred in a single operation,
+provided glibc 2.12 or later is used. Otherwise, at most one datagram may be
+transferred.
 
 
 [heading Linux Kernel 5.10]
@@ -84,6 +94,12 @@ Scatter-Gather:
 
 * At most `min(64,IOV_MAX)` buffers may be transferred in a single operation.
 
+* For multiple-datagram operations, such as `send_multiple()` and
+`receive_multiple()`, at most `UIO_MAXIOV` datagrams, using at most
+`UIO_MAXIOV` buffers in total, may be transferred in a single operation,
+provided glibc 2.12 or later is used. Otherwise, at most one datagram may be
+transferred.
+
 
 [heading Solaris]
 
@@ -105,6 +121,10 @@ configuration option].
 Scatter-Gather:
 
 * At most `min(64,IOV_MAX)` buffers may be transferred in a single operation.
+
+* For multiple-datagram operations, such as `send_multiple()` and
+`receive_multiple()`, at most one datagram may be transferred in a single
+operation.
 
 
 [heading QNX Neutrino]
@@ -129,6 +149,11 @@ Scatter-Gather:
 
 * At most `min(64,IOV_MAX)` buffers may be transferred in a single operation.
 
+* For multiple-datagram operations, such as `send_multiple()` and
+`receive_multiple()`, at most 1024 datagrams, using at most 1024 buffers in
+total, may be transferred in a single operation, on QNX 7.0 or later.
+Otherwise, at most one datagram may be transferred.
+
 
 [heading Mac OS X]
 
@@ -151,6 +176,10 @@ Scatter-Gather:
 
 * At most `min(64,IOV_MAX)` buffers may be transferred in a single operation.
 
+* For multiple-datagram operations, such as `send_multiple()` and
+`receive_multiple()`, at most `IOV_MAX` datagrams, using at most `IOV_MAX`
+buffers in total, may be transferred in a single operation.
+
 
 [heading FreeBSD]
 
@@ -172,6 +201,11 @@ configuration option].
 Scatter-Gather:
 
 * At most `min(64,IOV_MAX)` buffers may be transferred in a single operation.
+
+* For multiple-datagram operations, such as `send_multiple()` and
+`receive_multiple()`, at most 1024 datagrams, using at most 1024 buffers in
+total, may be transferred in a single operation, on FreeBSD 11.0 or later.
+Otherwise, at most one datagram may be transferred.
 
 
 [heading AIX]
@@ -196,6 +230,11 @@ Scatter-Gather:
 
 * At most `min(64,IOV_MAX)` buffers may be transferred in a single operation.
 
+* For multiple-datagram operations, such as `send_multiple()` and
+`receive_multiple()`, at most 1024 datagrams, using at most 1024 buffers in
+total, may be transferred in a single operation, on AIX 7.2 or later.
+Otherwise, at most one datagram may be transferred.
+
 
 [heading HP-UX]
 
@@ -218,6 +257,10 @@ configuration option].
 Scatter-Gather:
 
 * At most `min(64,IOV_MAX)` buffers may be transferred in a single operation.
+
+* For multiple-datagram operations, such as `send_multiple()` and
+`receive_multiple()`, at most one datagram may be transferred in a single
+operation.
 
 
 [heading Tru64]
@@ -242,6 +285,10 @@ Scatter-Gather:
 
 * At most `min(64,IOV_MAX)` buffers may be transferred in a single operation.
 
+* For multiple-datagram operations, such as `send_multiple()` and
+`receive_multiple()`, at most one datagram may be transferred in a single
+operation.
+
 
 [heading Windows 95, 98 and Me]
 
@@ -263,6 +310,10 @@ configuration option].
 Scatter-Gather:
 
 * For sockets, at most 16 buffers may be transferred in a single operation.
+
+* For multiple-datagram operations, such as `send_multiple()` and
+`receive_multiple()`, at most one datagram may be transferred in a single
+operation.
 
 
 [heading Windows NT, 2000, XP, 2003, Vista, 7, 8, 10 and 11]
@@ -306,6 +357,10 @@ Scatter-Gather:
 * For sockets, at most 64 buffers may be transferred in a single operation.
 
 * For stream-oriented handles, only one buffer may be transferred in a single
+operation.
+
+* For multiple-datagram operations, such as `send_multiple()` and
+`receive_multiple()`, at most one datagram may be transferred in a single
 operation.
 
 [heading Windows Runtime]
