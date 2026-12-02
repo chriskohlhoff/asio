@@ -7,6 +7,40 @@
 
 [section:history Revision History]
 
+[heading Asio 1.40.0]
+
+* Fixed a hang, when using epoll, in subsequent operations on a stream socket
+  after a send or receive fails or reaches end of file.
+
+* Fixed a `co_composed` memory leak that occurs when the coroutine body throws
+  an exception before its first suspension point. This leak was seen with gcc
+  14 and later.
+
+* Fixed `execution_context` construction to destroy any services that have
+  already been created when a `service_maker` throws an exception.
+
+* Fixed a data race in the channel `try_send_n` functions when delivering to a
+  waiting receiver.
+
+* Fixed `try_send_n` compilation for channels with a `void(error_code)`
+  signature.
+
+* Fixed compilation with gcc when using libc++, such as on QNX, by checking for
+  `<experimental/string_view>` before using it.
+
+* Fixed io_uring file operations hanging when more completions are ready at
+  once than are reaped in a single batch. This affected programs that use
+  io_uring only for files (i.e. `ASIO_HAS_IO_URING` without
+  `ASIO_HAS_IO_URING_AS_DEFAULT`).
+
+* Fixed io_uring file operations hanging when the `"reactor"` /
+  `"io_uring_ring_count"` configuration parameter is greater than 1 and the
+  operation is started on a ring other than the first.
+
+* Added tutorial steps that introduce completion tokens and coroutines.
+
+* Added an example showing a service that owns a private thread pool.
+
 [heading Asio 1.39.0]
 
 * Added `asio::eager`, a completion token that initiates an asynchronous
