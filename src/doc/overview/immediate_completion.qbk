@@ -41,11 +41,13 @@ channels.
 must be taken to ensure that unbounded recursion and stack overflow do not
 occur. Furthermore, use of immediate completion may impact the fairness of
 completion handler scheduling, with a potential for starvation for other
-pending work.
+pending work. A [link asio.overview.core.trampolines trampoline] may be used as
+the immediate executor to avoid both of these problems.
 
 [heading See Also]
 
 [link asio.reference.associated_immediate_executor associated_immediate_executor],
-[link asio.reference.bind_immediate_executor bind_immediate_executor].
+[link asio.reference.bind_immediate_executor bind_immediate_executor],
+[link asio.reference.trampoline trampoline].
 
 [endsect]
