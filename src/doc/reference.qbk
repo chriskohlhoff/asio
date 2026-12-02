@@ -129,7 +129,7 @@ A call wrapper type to bind an allocator of type `Allocator` to an object of typ
   [
 
     [[link asio.reference.allocator_binder.result_type [*result_type]]]
-    [The return type if a function. ]
+    [The return type of a function. ]
   
   ]
 
@@ -611,7 +611,7 @@ The type of the function's argument.
 The type of `argument_type` is based on the type `T` of the wrapper's target object:
 
 
-* if `T` is a pointer to a function type accepting a single argument, `argument_type` is a synonym for the return type of `T`;
+* if `T` is a pointer to a function type accepting a single argument, `argument_type` is a synonym for the type of that argument;
 
 
 * if `T` is a class type with a member type `argument_type`, then `argument_type` is a synonym for `T::argument_type`;
@@ -695,7 +695,7 @@ The type of the function's first argument.
 The type of `first_argument_type` is based on the type `T` of the wrapper's target object:
 
 
-* if `T` is a pointer to a function type accepting two arguments, `first_argument_type` is a synonym for the return type of `T`;
+* if `T` is a pointer to a function type accepting two arguments, `first_argument_type` is a synonym for the type of the first argument;
 
 
 * if `T` is a class type with a member type `first_argument_type`, then `first_argument_type` is a synonym for `T::first_argument_type`;
@@ -852,7 +852,7 @@ Forwarding function call operator.
 [section:result_type allocator_binder::result_type]
 
 [indexterm2 asio.indexterm.allocator_binder.result_type..result_type..allocator_binder] 
-The return type if a function. 
+The return type of a function. 
 
 
   typedef see_below result_type;
@@ -996,7 +996,7 @@ The type of the function's second argument.
 The type of `second_argument_type` is based on the type `T` of the wrapper's target object:
 
 
-* if `T` is a pointer to a function type accepting two arguments, `second_argument_type` is a synonym for the return type of `T`;
+* if `T` is a pointer to a function type accepting two arguments, `second_argument_type` is a synonym for the type of the second argument;
 
 
 * if `T` is a class type with a member type `first_argument_type`, then `second_argument_type` is a synonym for `T::second_argument_type`;
@@ -3071,7 +3071,7 @@ Specifies the type of the rebound allocator.
 [indexterm1 asio.indexterm.any_completion_handler_allocator_lt__void_comma__Signatures_ellipsis___gt_..any_completion_handler_allocator< void, Signatures\.\.\. >]
 
 
-A protoco-allocator type that may be rebound to obtain an allocator that forwards memory allocation operations through an instance of `any_completion_handler`. 
+A proto-allocator type that may be rebound to obtain an allocator that forwards memory allocation operations through an instance of `any_completion_handler`. 
 
 
   template<
@@ -6888,7 +6888,7 @@ The [link asio.reference.async_result `async_result`] trait is a customisation p
 
 * the operation's internal implementation.
 
-Specialisations of the trait must satisfy the [link asio.reference.asynchronous_operations.completion_tokens_and_handlers async_result requirements], and are reponsible for determining:
+Specialisations of the trait must satisfy the [link asio.reference.asynchronous_operations.completion_tokens_and_handlers async_result requirements], and are responsible for determining:
 
 
 * the concrete completion handler type to be called at the end of the asynchronous operation;
@@ -6902,7 +6902,7 @@ Specialisations of the trait must satisfy the [link asio.reference.asynchronous_
 
 * how and when to launch the operation by invoking the supplied initiation function object.
 
-This template may be specialised for user-defined completion token types. The primary template assumes that the CompletionToken is the already a concrete completion handler.
+This template may be specialised for user-defined completion token types. The primary template assumes that the CompletionToken is already a concrete completion handler.
 
 
 [heading Remarks]
@@ -6960,7 +6960,7 @@ Launch an asynchronous operation with a stateful implementation.
       IoObjectsOrExecutors &&... io_objects_or_executors);
 
 
-The async\_compose function simplifies the implementation of composed asynchronous operations automatically wrapping a stateful function object with a conforming intermediate completion handler.
+The async\_compose function simplifies the implementation of composed asynchronous operations by automatically wrapping a stateful function object with a conforming intermediate completion handler.
 
 
 [heading Parameters]
@@ -11119,7 +11119,7 @@ The [link asio.reference.async_result `async_result`] trait is a customisation p
 
 * the operation's internal implementation.
 
-Specialisations of the trait must satisfy the [link asio.reference.asynchronous_operations.completion_tokens_and_handlers async_result requirements], and are reponsible for determining:
+Specialisations of the trait must satisfy the [link asio.reference.asynchronous_operations.completion_tokens_and_handlers async_result requirements], and are responsible for determining:
 
 
 * the concrete completion handler type to be called at the end of the asynchronous operation;
@@ -11133,7 +11133,7 @@ Specialisations of the trait must satisfy the [link asio.reference.asynchronous_
 
 * how and when to launch the operation by invoking the supplied initiation function object.
 
-This template may be specialised for user-defined completion token types. The primary template assumes that the CompletionToken is the already a concrete completion handler.
+This template may be specialised for user-defined completion token types. The primary template assumes that the CompletionToken is already a concrete completion handler.
 
 
 [heading Remarks]
@@ -11161,7 +11161,7 @@ For a more detailed discussion of the role of [link asio.reference.async_result 
       completion_handler_type & h);
 
 
-When using a specalised [link asio.reference.async_result `async_result`], the constructor has an opportunity to initialise some state associated with the completion handler, which is then returned from the initiating function. 
+When using a specialised [link asio.reference.async_result `async_result`], the constructor has an opportunity to initialise some state associated with the completion handler, which is then returned from the initiating function. 
 
 
 [endsect]
@@ -13577,7 +13577,7 @@ Construct a [link asio.reference.basic_channel `basic_channel`].
       std::size_t max_buffer_size = 0);
 
 
-This constructor creates and channel.
+This constructor creates a channel.
 
 
 [heading Parameters]
@@ -14655,7 +14655,7 @@ Unless customising the traits, applications will typically use the `concurrent_c
 
 ['Shared] ['objects:] Safe.
 
-The [link asio.reference.basic_concurrent_channel `basic_concurrent_channel`] class template is thread-safe, and would typically be used for passing messages between application code that run on different threads. Consider using [link asio.reference.basic_channel `basic_channel`], and its alias template `channel`, to pass messages between code running in a single thread or on the same strand.
+The [link asio.reference.basic_concurrent_channel `basic_concurrent_channel`] class template is thread-safe, and would typically be used for passing messages between application code that runs on different threads. Consider using [link asio.reference.basic_channel `basic_channel`], and its alias template `channel`, to pass messages between code running in a single thread or on the same strand.
 
 
 [heading See Also]
@@ -14756,7 +14756,7 @@ Construct a [link asio.reference.basic_concurrent_channel `basic_concurrent_chan
       std::size_t max_buffer_size = 0);
 
 
-This constructor creates and channel.
+This constructor creates a channel.
 
 
 [heading Parameters]
@@ -15578,7 +15578,7 @@ Unless customising the traits, applications will typically use the `concurrent_c
 
 ['Shared] ['objects:] Safe.
 
-The [link asio.reference.basic_concurrent_channel `basic_concurrent_channel`] class template is thread-safe, and would typically be used for passing messages between application code that run on different threads. Consider using [link asio.reference.basic_channel `basic_channel`], and its alias template `channel`, to pass messages between code running in a single thread or on the same strand.
+The [link asio.reference.basic_concurrent_channel `basic_concurrent_channel`] class template is thread-safe, and would typically be used for passing messages between application code that runs on different threads. Consider using [link asio.reference.basic_channel `basic_channel`], and its alias template `channel`, to pass messages between code running in a single thread or on the same strand.
 
 
 [heading See Also]
@@ -15770,7 +15770,7 @@ Provides datagram-oriented socket functionality.
   [
 
     [[link asio.reference.basic_datagram_socket.shutdown_type [*shutdown_type]]]
-    [Different ways a socket may be shutdown. ]
+    [Different ways a socket may be shut down. ]
   
   ]
 
@@ -20948,7 +20948,7 @@ A [link asio.reference.basic_socket `basic_socket`] is always the lowest layer.
   [
 
     [[link asio.reference.basic_socket.shutdown_type [*shutdown_type]]]
-    [Different ways a socket may be shutdown. ]
+    [Different ways a socket may be shut down. ]
   
   ]
 
@@ -25334,7 +25334,7 @@ Shutting down the send side of the socket:
 ['Inherited from socket_base.]
 
 [indexterm2 asio.indexterm.basic_datagram_socket.shutdown_type..shutdown_type..basic_datagram_socket] 
-Different ways a socket may be shutdown. 
+Different ways a socket may be shut down. 
 
   enum shutdown_type
 
@@ -25347,17 +25347,17 @@ Different ways a socket may be shutdown.
 
   [
     [shutdown_receive]
-    [Shutdown the receive side of the socket. ]
+    [Shut down the receive side of the socket. ]
   ]
 
   [
     [shutdown_send]
-    [Shutdown the send side of the socket. ]
+    [Shut down the send side of the socket. ]
   ]
 
   [
     [shutdown_both]
-    [Shutdown both send and receive on the socket. ]
+    [Shut down both send and receive on the socket. ]
   ]
 
 ]
@@ -25733,7 +25733,7 @@ The socket type when rebound to the specified executor.
   [
 
     [[link asio.reference.basic_datagram_socket.shutdown_type [*shutdown_type]]]
-    [Different ways a socket may be shutdown. ]
+    [Different ways a socket may be shut down. ]
   
   ]
 
@@ -30025,7 +30025,7 @@ Synchronise the file to disk.
   void sync_all();
 
 
-This function synchronises the file data and metadata to disk. Note that the semantics of this synchronisation vary between operation systems.
+This function synchronises the file data and metadata to disk. Note that the semantics of this synchronisation vary between operating systems.
 
 
 [heading Exceptions]
@@ -30054,7 +30054,7 @@ Synchronise the file to disk.
       asio::error_code & ec);
 
 
-This function synchronises the file data and metadata to disk. Note that the semantics of this synchronisation vary between operation systems.
+This function synchronises the file data and metadata to disk. Note that the semantics of this synchronisation vary between operating systems.
 
 
 [heading Parameters]
@@ -30114,7 +30114,7 @@ Synchronise the file data to disk.
   void sync_data();
 
 
-This function synchronises the file data to disk. Note that the semantics of this synchronisation vary between operation systems.
+This function synchronises the file data to disk. Note that the semantics of this synchronisation vary between operating systems.
 
 
 [heading Exceptions]
@@ -30143,7 +30143,7 @@ Synchronise the file data to disk.
       asio::error_code & ec);
 
 
-This function synchronises the file data to disk. Note that the semantics of this synchronisation vary between operation systems.
+This function synchronises the file data to disk. Note that the semantics of this synchronisation vary between operating systems.
 
 
 [heading Parameters]
@@ -30827,7 +30827,7 @@ For example:
   [
 
     [[link asio.reference.basic_io_object.implementation_type [*implementation_type]]]
-    [The underlying implementation type of I/O object. ]
+    [The underlying implementation type of the I/O object. ]
   
   ]
 
@@ -31179,7 +31179,7 @@ Get the service associated with the I/O object.
 [section:implementation_type basic_io_object::implementation_type]
 
 [indexterm2 asio.indexterm.basic_io_object.implementation_type..implementation_type..basic_io_object] 
-The underlying implementation type of I/O object. 
+The underlying implementation type of the I/O object. 
 
 
   typedef service_type::implementation_type implementation_type;
@@ -32296,7 +32296,7 @@ Construct a [link asio.reference.basic_random_access_file `basic_random_access_f
       const executor_type & ex);
 
 
-This constructor initialises a file without opening it. The file needs to be opened before data can be read from or or written to it.
+This constructor initialises a file without opening it. The file needs to be opened before data can be read from or written to it.
 
 
 [heading Parameters]
@@ -32328,7 +32328,7 @@ Construct a [link asio.reference.basic_random_access_file `basic_random_access_f
       constraint_t< is_convertible< ExecutionContext &, execution_context & >::value, defaulted_constraint >  = defaulted_constraint());
 
 
-This constructor initialises a file without opening it. The file needs to be opened before data can be read from or or written to it.
+This constructor initialises a file without opening it. The file needs to be opened before data can be read from or written to it.
 
 
 [heading Parameters]
@@ -34126,7 +34126,7 @@ Synchronise the file to disk.
   void sync_all();
 
 
-This function synchronises the file data and metadata to disk. Note that the semantics of this synchronisation vary between operation systems.
+This function synchronises the file data and metadata to disk. Note that the semantics of this synchronisation vary between operating systems.
 
 
 [heading Exceptions]
@@ -34158,7 +34158,7 @@ Synchronise the file to disk.
       asio::error_code & ec);
 
 
-This function synchronises the file data and metadata to disk. Note that the semantics of this synchronisation vary between operation systems.
+This function synchronises the file data and metadata to disk. Note that the semantics of this synchronisation vary between operating systems.
 
 
 [heading Parameters]
@@ -34221,7 +34221,7 @@ Synchronise the file data to disk.
   void sync_data();
 
 
-This function synchronises the file data to disk. Note that the semantics of this synchronisation vary between operation systems.
+This function synchronises the file data to disk. Note that the semantics of this synchronisation vary between operating systems.
 
 
 [heading Exceptions]
@@ -34253,7 +34253,7 @@ Synchronise the file data to disk.
       asio::error_code & ec);
 
 
-This function synchronises the file data to disk. Note that the semantics of this synchronisation vary between operation systems.
+This function synchronises the file data to disk. Note that the semantics of this synchronisation vary between operating systems.
 
 
 [heading Parameters]
@@ -34901,7 +34901,7 @@ Provides raw-oriented socket functionality.
   [
 
     [[link asio.reference.basic_raw_socket.shutdown_type [*shutdown_type]]]
-    [Different ways a socket may be shutdown. ]
+    [Different ways a socket may be shut down. ]
   
   ]
 
@@ -38925,7 +38925,7 @@ A [link asio.reference.basic_socket `basic_socket`] is always the lowest layer.
   [
 
     [[link asio.reference.basic_socket.shutdown_type [*shutdown_type]]]
-    [Different ways a socket may be shutdown. ]
+    [Different ways a socket may be shut down. ]
   
   ]
 
@@ -42104,7 +42104,7 @@ Shutting down the send side of the socket:
 ['Inherited from socket_base.]
 
 [indexterm2 asio.indexterm.basic_raw_socket.shutdown_type..shutdown_type..basic_raw_socket] 
-Different ways a socket may be shutdown. 
+Different ways a socket may be shut down. 
 
   enum shutdown_type
 
@@ -42117,17 +42117,17 @@ Different ways a socket may be shutdown.
 
   [
     [shutdown_receive]
-    [Shutdown the receive side of the socket. ]
+    [Shut down the receive side of the socket. ]
   ]
 
   [
     [shutdown_send]
-    [Shutdown the send side of the socket. ]
+    [Shut down the send side of the socket. ]
   ]
 
   [
     [shutdown_both]
-    [Shutdown both send and receive on the socket. ]
+    [Shut down both send and receive on the socket. ]
   ]
 
 ]
@@ -42503,7 +42503,7 @@ The socket type when rebound to the specified executor.
   [
 
     [[link asio.reference.basic_raw_socket.shutdown_type [*shutdown_type]]]
-    [Different ways a socket may be shutdown. ]
+    [Different ways a socket may be shut down. ]
   
   ]
 
@@ -44532,7 +44532,7 @@ Provides sequenced packet socket functionality.
   [
 
     [[link asio.reference.basic_seq_packet_socket.shutdown_type [*shutdown_type]]]
-    [Different ways a socket may be shutdown. ]
+    [Different ways a socket may be shut down. ]
   
   ]
 
@@ -45621,7 +45621,7 @@ Construct and open a [link asio.reference.basic_seq_packet_socket `basic_seq_pac
       const protocol_type & protocol);
 
 
-This constructor creates and opens a sequenced\_packet socket. The socket needs to be connected or accepted before data can be sent or received on it.
+This constructor creates and opens a sequenced packet socket. The socket needs to be connected or accepted before data can be sent or received on it.
 
 
 [heading Parameters]
@@ -45666,7 +45666,7 @@ Construct and open a [link asio.reference.basic_seq_packet_socket `basic_seq_pac
       constraint_t< is_convertible< ExecutionContext &, execution_context & >::value, defaulted_constraint >  = defaulted_constraint());
 
 
-This constructor creates and opens a sequenced\_packet socket. The socket needs to be connected or accepted before data can be sent or received on it.
+This constructor creates and opens a sequenced packet socket. The socket needs to be connected or accepted before data can be sent or received on it.
 
 
 [heading Parameters]
@@ -48087,7 +48087,7 @@ A [link asio.reference.basic_socket `basic_socket`] is always the lowest layer.
   [
 
     [[link asio.reference.basic_socket.shutdown_type [*shutdown_type]]]
-    [Different ways a socket may be shutdown. ]
+    [Different ways a socket may be shut down. ]
   
   ]
 
@@ -50268,7 +50268,7 @@ Send some data on the socket.
       asio::error_code & ec);
 
 
-This function is used to send data on the sequenced packet socket. The function call will block the data has been sent successfully, or an until error occurs.
+This function is used to send data on the sequenced packet socket. The function call will block until the data has been sent successfully, or until an error occurs.
 
 
 [heading Parameters]
@@ -50845,7 +50845,7 @@ Shutting down the send side of the socket:
 ['Inherited from socket_base.]
 
 [indexterm2 asio.indexterm.basic_seq_packet_socket.shutdown_type..shutdown_type..basic_seq_packet_socket] 
-Different ways a socket may be shutdown. 
+Different ways a socket may be shut down. 
 
   enum shutdown_type
 
@@ -50858,17 +50858,17 @@ Different ways a socket may be shutdown.
 
   [
     [shutdown_receive]
-    [Shutdown the receive side of the socket. ]
+    [Shut down the receive side of the socket. ]
   ]
 
   [
     [shutdown_send]
-    [Shutdown the send side of the socket. ]
+    [Shut down the send side of the socket. ]
   ]
 
   [
     [shutdown_both]
-    [Shutdown both send and receive on the socket. ]
+    [Shut down both send and receive on the socket. ]
   ]
 
 ]
@@ -51244,7 +51244,7 @@ The socket type when rebound to the specified executor.
   [
 
     [[link asio.reference.basic_seq_packet_socket.shutdown_type [*shutdown_type]]]
-    [Different ways a socket may be shutdown. ]
+    [Different ways a socket may be shut down. ]
   
   ]
 
@@ -53099,7 +53099,7 @@ This function opens the serial port using the given platform-specific device nam
   
 [[device][The platform-specific device name.]]
 
-[[ec][Set the indicate what error occurred, if any. ]]
+[[ec][Set to indicate what error occurred, if any. ]]
 
 ]
 
@@ -53923,7 +53923,7 @@ Provides signal functionality.
   [
 
     [[link asio.reference.basic_signal_set.flags [*flags]]]
-    [Enumeration representing the different types of flags that may specified when adding a signal to a set. ]
+    [Enumeration representing the different types of flags that may be specified when adding a signal to a set. ]
   
   ]
 
@@ -55012,7 +55012,7 @@ The type of the executor associated with the object.
 ['Inherited from signal_set_base.]
 
 [indexterm2 asio.indexterm.basic_signal_set.flags..flags..basic_signal_set] 
-Enumeration representing the different types of flags that may specified when adding a signal to a set. 
+Enumeration representing the different types of flags that may be specified when adding a signal to a set. 
 
   enum flags
 
@@ -55275,7 +55275,7 @@ The signal set type when rebound to the specified executor.
   [
 
     [[link asio.reference.basic_signal_set.flags [*flags]]]
-    [Enumeration representing the different types of flags that may specified when adding a signal to a set. ]
+    [Enumeration representing the different types of flags that may be specified when adding a signal to a set. ]
   
   ]
 
@@ -55592,7 +55592,7 @@ Provides socket functionality.
   [
 
     [[link asio.reference.basic_socket.shutdown_type [*shutdown_type]]]
-    [Different ways a socket may be shutdown. ]
+    [Different ways a socket may be shut down. ]
   
   ]
 
@@ -58781,7 +58781,7 @@ A [link asio.reference.basic_socket `basic_socket`] is always the lowest layer.
   [
 
     [[link asio.reference.basic_socket.shutdown_type [*shutdown_type]]]
-    [Different ways a socket may be shutdown. ]
+    [Different ways a socket may be shut down. ]
   
   ]
 
@@ -61147,7 +61147,7 @@ Shutting down the send side of the socket:
 ['Inherited from socket_base.]
 
 [indexterm2 asio.indexterm.basic_socket.shutdown_type..shutdown_type..basic_socket] 
-Different ways a socket may be shutdown. 
+Different ways a socket may be shut down. 
 
   enum shutdown_type
 
@@ -61160,17 +61160,17 @@ Different ways a socket may be shutdown.
 
   [
     [shutdown_receive]
-    [Shutdown the receive side of the socket. ]
+    [Shut down the receive side of the socket. ]
   ]
 
   [
     [shutdown_send]
-    [Shutdown the send side of the socket. ]
+    [Shut down the send side of the socket. ]
   ]
 
   [
     [shutdown_both]
-    [Shutdown both send and receive on the socket. ]
+    [Shut down both send and receive on the socket. ]
   ]
 
 ]
@@ -61540,7 +61540,7 @@ The socket type when rebound to the specified executor.
   [
 
     [[link asio.reference.basic_socket.shutdown_type [*shutdown_type]]]
-    [Different ways a socket may be shutdown. ]
+    [Different ways a socket may be shut down. ]
   
   ]
 
@@ -61936,7 +61936,7 @@ Provides the ability to accept new connections.
   [
 
     [[link asio.reference.basic_socket_acceptor.shutdown_type [*shutdown_type]]]
-    [Different ways a socket may be shutdown. ]
+    [Different ways a socket may be shut down. ]
   
   ]
 
@@ -65120,7 +65120,7 @@ Close the acceptor.
 
 This function is used to close the acceptor. Any asynchronous accept operations will be cancelled immediately.
 
-A subsequent call to [link asio.reference.basic_socket_acceptor.open `open()`] is required before the acceptor can again be used to again perform socket accept operations.
+A subsequent call to [link asio.reference.basic_socket_acceptor.open `open()`] is required before the acceptor can again be used to perform socket accept operations.
 
 
 [heading Exceptions]
@@ -65151,7 +65151,7 @@ Close the acceptor.
 
 This function is used to close the acceptor. Any asynchronous accept operations will be cancelled immediately.
 
-A subsequent call to [link asio.reference.basic_socket_acceptor.open `open()`] is required before the acceptor can again be used to again perform socket accept operations.
+A subsequent call to [link asio.reference.basic_socket_acceptor.open `open()`] is required before the acceptor can again be used to perform socket accept operations.
 
 
 [heading Parameters]
@@ -68028,7 +68028,7 @@ Setting the SOL\_SOCKET/SO\_REUSEADDR option:
 ['Inherited from socket_base.]
 
 [indexterm2 asio.indexterm.basic_socket_acceptor.shutdown_type..shutdown_type..basic_socket_acceptor] 
-Different ways a socket may be shutdown. 
+Different ways a socket may be shut down. 
 
   enum shutdown_type
 
@@ -68041,17 +68041,17 @@ Different ways a socket may be shutdown.
 
   [
     [shutdown_receive]
-    [Shutdown the receive side of the socket. ]
+    [Shut down the receive side of the socket. ]
   ]
 
   [
     [shutdown_send]
-    [Shutdown the send side of the socket. ]
+    [Shut down the send side of the socket. ]
   ]
 
   [
     [shutdown_both]
-    [Shutdown both send and receive on the socket. ]
+    [Shut down both send and receive on the socket. ]
   ]
 
 ]
@@ -68414,7 +68414,7 @@ The socket type when rebound to the specified executor.
   [
 
     [[link asio.reference.basic_socket_acceptor.shutdown_type [*shutdown_type]]]
-    [Different ways a socket may be shutdown. ]
+    [Different ways a socket may be shut down. ]
   
   ]
 
@@ -70552,7 +70552,7 @@ Construct a [link asio.reference.basic_stream_file `basic_stream_file`] without 
       const executor_type & ex);
 
 
-This constructor initialises a file without opening it. The file needs to be opened before data can be read from or or written to it.
+This constructor initialises a file without opening it. The file needs to be opened before data can be read from or written to it.
 
 
 [heading Parameters]
@@ -70584,7 +70584,7 @@ Construct a [link asio.reference.basic_stream_file `basic_stream_file`] without 
       constraint_t< is_convertible< ExecutionContext &, execution_context & >::value, defaulted_constraint >  = defaulted_constraint());
 
 
-This constructor initialises a file without opening it. The file needs to be opened before data can be read from or or written to it.
+This constructor initialises a file without opening it. The file needs to be opened before data can be read from or written to it.
 
 
 [heading Parameters]
@@ -72480,7 +72480,7 @@ Synchronise the file to disk.
   void sync_all();
 
 
-This function synchronises the file data and metadata to disk. Note that the semantics of this synchronisation vary between operation systems.
+This function synchronises the file data and metadata to disk. Note that the semantics of this synchronisation vary between operating systems.
 
 
 [heading Exceptions]
@@ -72512,7 +72512,7 @@ Synchronise the file to disk.
       asio::error_code & ec);
 
 
-This function synchronises the file data and metadata to disk. Note that the semantics of this synchronisation vary between operation systems.
+This function synchronises the file data and metadata to disk. Note that the semantics of this synchronisation vary between operating systems.
 
 
 [heading Parameters]
@@ -72575,7 +72575,7 @@ Synchronise the file data to disk.
   void sync_data();
 
 
-This function synchronises the file data to disk. Note that the semantics of this synchronisation vary between operation systems.
+This function synchronises the file data to disk. Note that the semantics of this synchronisation vary between operating systems.
 
 
 [heading Exceptions]
@@ -72607,7 +72607,7 @@ Synchronise the file data to disk.
       asio::error_code & ec);
 
 
-This function synchronises the file data to disk. Note that the semantics of this synchronisation vary between operation systems.
+This function synchronises the file data to disk. Note that the semantics of this synchronisation vary between operating systems.
 
 
 [heading Parameters]
@@ -73251,7 +73251,7 @@ Provides stream-oriented socket functionality.
   [
 
     [[link asio.reference.basic_stream_socket.shutdown_type [*shutdown_type]]]
-    [Different ways a socket may be shutdown. ]
+    [Different ways a socket may be shut down. ]
   
   ]
 
@@ -77102,7 +77102,7 @@ A [link asio.reference.basic_socket `basic_socket`] is always the lowest layer.
   [
 
     [[link asio.reference.basic_socket.shutdown_type [*shutdown_type]]]
-    [Different ways a socket may be shutdown. ]
+    [Different ways a socket may be shut down. ]
   
   ]
 
@@ -79347,7 +79347,7 @@ Send some data on the socket.
       const ConstBufferSequence & buffers);
 
 
-This function is used to send data on the stream socket. The function call will block until one or more bytes of the data has been sent successfully, or an until error occurs.
+This function is used to send data on the stream socket. The function call will block until one or more bytes of the data has been sent successfully, or until an error occurs.
 
 
 [heading Parameters]
@@ -79409,7 +79409,7 @@ Send some data on the socket.
       socket_base::message_flags flags);
 
 
-This function is used to send data on the stream socket. The function call will block until one or more bytes of the data has been sent successfully, or an until error occurs.
+This function is used to send data on the stream socket. The function call will block until one or more bytes of the data has been sent successfully, or until an error occurs.
 
 
 [heading Parameters]
@@ -79474,7 +79474,7 @@ Send some data on the socket.
       asio::error_code & ec);
 
 
-This function is used to send data on the stream socket. The function call will block until one or more bytes of the data has been sent successfully, or an until error occurs.
+This function is used to send data on the stream socket. The function call will block until one or more bytes of the data has been sent successfully, or until an error occurs.
 
 
 [heading Parameters]
@@ -80051,7 +80051,7 @@ Shutting down the send side of the socket:
 ['Inherited from socket_base.]
 
 [indexterm2 asio.indexterm.basic_stream_socket.shutdown_type..shutdown_type..basic_stream_socket] 
-Different ways a socket may be shutdown. 
+Different ways a socket may be shut down. 
 
   enum shutdown_type
 
@@ -80064,17 +80064,17 @@ Different ways a socket may be shutdown.
 
   [
     [shutdown_receive]
-    [Shutdown the receive side of the socket. ]
+    [Shut down the receive side of the socket. ]
   ]
 
   [
     [shutdown_send]
-    [Shutdown the send side of the socket. ]
+    [Shut down the send side of the socket. ]
   ]
 
   [
     [shutdown_both]
-    [Shutdown both send and receive on the socket. ]
+    [Shut down both send and receive on the socket. ]
   ]
 
 ]
@@ -80576,7 +80576,7 @@ The socket type when rebound to the specified executor.
   [
 
     [[link asio.reference.basic_stream_socket.shutdown_type [*shutdown_type]]]
-    [Different ways a socket may be shutdown. ]
+    [Different ways a socket may be shut down. ]
   
   ]
 
@@ -86855,7 +86855,7 @@ Create a partial completion token that associates an executor.
       const Executor & ex);
   ``  [''''&raquo;''' [link asio.reference.bind_immediate_executor.overload1 more...]]``
 
-Associate an object of type `T` with a immediate executor of type `Executor`. 
+Associate an object of type `T` with an immediate executor of type `Executor`. 
 
   template<
       typename ``[link asio.reference.Executor1 Executor]``,
@@ -86892,7 +86892,7 @@ Create a partial completion token that associates an executor.
 [section:overload2 bind_immediate_executor (2 of 2 overloads)]
 
 
-Associate an object of type `T` with a immediate executor of type `Executor`. 
+Associate an object of type `T` with an immediate executor of type `Executor`. 
 
 
   template<
@@ -89008,7 +89008,7 @@ Literal operator for creating [link asio.reference.const_buffer `const_buffer`] 
 [indexterm1 asio.indexterm.buffer_registration..buffer_registration]
 
 
-Automatically registers and unregistered buffers with an execution context. 
+Automatically registers and unregisters buffers with an execution context. 
 
 
   template<
@@ -94873,7 +94873,7 @@ Returns the single slot associated with the signal.
   cancellation_slot slot();
 
 
-The signal object must remain valid for as long the slot may be used. Destruction of the signal invalidates the slot. 
+The signal object must remain valid for as long as the slot may be used. Destruction of the signal invalidates the slot. 
 
 
 [endsect]
@@ -95209,7 +95209,7 @@ A call wrapper type to bind a cancellation slot of type `CancellationSlot` to an
   [
 
     [[link asio.reference.cancellation_slot_binder.result_type [*result_type]]]
-    [The return type if a function. ]
+    [The return type of a function. ]
   
   ]
 
@@ -95353,7 +95353,7 @@ The type of the function's argument.
 The type of `argument_type` is based on the type `T` of the wrapper's target object:
 
 
-* if `T` is a pointer to a function type accepting a single argument, `argument_type` is a synonym for the return type of `T`;
+* if `T` is a pointer to a function type accepting a single argument, `argument_type` is a synonym for the type of that argument;
 
 
 * if `T` is a class type with a member type `argument_type`, then `argument_type` is a synonym for `T::argument_type`;
@@ -95775,7 +95775,7 @@ The type of the function's first argument.
 The type of `first_argument_type` is based on the type `T` of the wrapper's target object:
 
 
-* if `T` is a pointer to a function type accepting two arguments, `first_argument_type` is a synonym for the return type of `T`;
+* if `T` is a pointer to a function type accepting two arguments, `first_argument_type` is a synonym for the type of the first argument;
 
 
 * if `T` is a class type with a member type `first_argument_type`, then `first_argument_type` is a synonym for `T::first_argument_type`;
@@ -95932,7 +95932,7 @@ Forwarding function call operator.
 [section:result_type cancellation_slot_binder::result_type]
 
 [indexterm2 asio.indexterm.cancellation_slot_binder.result_type..result_type..cancellation_slot_binder] 
-The return type if a function. 
+The return type of a function. 
 
 
   typedef see_below result_type;
@@ -96076,7 +96076,7 @@ The type of the function's second argument.
 The type of `second_argument_type` is based on the type `T` of the wrapper's target object:
 
 
-* if `T` is a pointer to a function type accepting two arguments, `second_argument_type` is a synonym for the return type of `T`;
+* if `T` is a pointer to a function type accepting two arguments, `second_argument_type` is a synonym for the type of the second argument;
 
 
 * if `T` is a class type with a member type `first_argument_type`, then `second_argument_type` is a synonym for `T::second_argument_type`;
@@ -96343,7 +96343,7 @@ Construct and attach to a parent slot to create a new child slot.
 ``
 ]]
 
-[[out_filter][A function object that is used to transform outcoming cancellation signals as they are relayed to the child slot. This function object must have the signature: 
+[[out_filter][A function object that is used to transform outgoing cancellation signals as they are relayed to the child slot. This function object must have the signature: 
 ``
   asio::cancellation_type_t out_filter(
      asio::cancellation_type_t); 
@@ -97410,7 +97410,7 @@ This next example shows exception-based error handling and implicit checks for c
 
 [indexterm1 asio.indexterm.co_spawn..co_spawn]
 
-Spawn a new coroutined-based thread of execution. 
+Spawn a new coroutine-based thread of execution. 
 
   template<
       typename ``[link asio.reference.Executor1 Executor]``,
@@ -97490,7 +97490,7 @@ Spawn a new coroutined-based thread of execution.
 [section:overload1 co_spawn (1 of 6 overloads)]
 
 
-Spawn a new coroutined-based thread of execution. 
+Spawn a new coroutine-based thread of execution. 
 
 
   template<
@@ -97590,7 +97590,7 @@ The new thread of execution is created with a cancellation state that supports `
 [section:overload2 co_spawn (2 of 6 overloads)]
 
 
-Spawn a new coroutined-based thread of execution. 
+Spawn a new coroutine-based thread of execution. 
 
 
   template<
@@ -97681,7 +97681,7 @@ The new thread of execution is created with a cancellation state that supports `
 [section:overload3 co_spawn (3 of 6 overloads)]
 
 
-Spawn a new coroutined-based thread of execution. 
+Spawn a new coroutine-based thread of execution. 
 
 
   template<
@@ -97781,7 +97781,7 @@ The new thread of execution is created with a cancellation state that supports `
 [section:overload4 co_spawn (4 of 6 overloads)]
 
 
-Spawn a new coroutined-based thread of execution. 
+Spawn a new coroutine-based thread of execution. 
 
 
   template<
@@ -97872,7 +97872,7 @@ The new thread of execution is created with a cancellation state that supports `
 [section:overload5 co_spawn (5 of 6 overloads)]
 
 
-Spawn a new coroutined-based thread of execution. 
+Spawn a new coroutine-based thread of execution. 
 
 
   template<
@@ -97999,7 +97999,7 @@ The new thread of execution is created with a cancellation state that supports `
 [section:overload6 co_spawn (6 of 6 overloads)]
 
 
-Spawn a new coroutined-based thread of execution. 
+Spawn a new coroutine-based thread of execution. 
 
 
   template<
@@ -98151,7 +98151,7 @@ The [link asio.reference.completion_signature_of `completion_signature_of`] trai
 
 ]
 
-Class template `completion_signature_of` is a trait with a member type alias `type` that denotes the completion signature of the asynchronous operation initiated by the expression `T(Args..., token)` operation, where `token` is an unspecified completion token type. If the asynchronous operation does not have exactly one completion signature, the instantion of the trait is well-formed but the member type alias `type` is omitted. If the expression `T(Args..., token)` is not an asynchronous operation then use of the trait is ill-formed. 
+Class template `completion_signature_of` is a trait with a member type alias `type` that denotes the completion signature of the asynchronous operation initiated by the expression `T(Args..., token)`, where `token` is an unspecified completion token type. If the asynchronous operation does not have exactly one completion signature, the instantiation of the trait is well-formed but the member type alias `type` is omitted. If the expression `T(Args..., token)` is not an asynchronous operation then use of the trait is ill-formed. 
 
 [heading Requirements]
 
@@ -98613,7 +98613,7 @@ Unless customising the traits, applications will typically use the `concurrent_c
 
 ['Shared] ['objects:] Safe.
 
-The [link asio.reference.basic_concurrent_channel `basic_concurrent_channel`] class template is thread-safe, and would typically be used for passing messages between application code that run on different threads. Consider using [link asio.reference.basic_channel `basic_channel`], and its alias template `channel`, to pass messages between code running in a single thread or on the same strand.
+The [link asio.reference.basic_concurrent_channel `basic_concurrent_channel`] class template is thread-safe, and would typically be used for passing messages between application code that runs on different threads. Consider using [link asio.reference.basic_channel `basic_channel`], and its alias template `channel`, to pass messages between code running in a single thread or on the same strand.
 
 
 [heading See Also]
@@ -101006,7 +101006,7 @@ or as a data member:
 
 
 
-or even bound in as a function argument using lambdas or `bind()`. The important thing is that as the application maintains a copy of the object for as long as the coroutine must be kept alive.
+or even bound in as a function argument using lambdas or `bind()`. The important thing is that the application maintains a copy of the object for as long as the coroutine must be kept alive.
 
 
 [heading Pseudo-keywords]
@@ -102711,7 +102711,7 @@ Initiate the asynchronous operation using the supplied completion token.
 [indexterm1 asio.indexterm.deferred_async_operation_lt__deferred_signatures_lt__Signatures_ellipsis___gt__comma__Initiation_comma__InitArgs_ellipsis___gt_..deferred_async_operation< deferred_signatures< Signatures\.\.\. >, Initiation, InitArgs\.\.\. >]
 
 
-Encapsulates a deferred asynchronous operation thas has multiple completion signatures. 
+Encapsulates a deferred asynchronous operation that has multiple completion signatures. 
 
 
   template<
@@ -102847,7 +102847,7 @@ Used to represent a deferred conditional branch.
   
   [
     [[link asio.reference.deferred_conditional.operator_lp__rp_ [*operator()]]]
-    [Invoke the conditional branch bsaed on the stored value. 
+    [Invoke the conditional branch based on the stored value. 
      [hr]
      ]
   ]
@@ -102888,7 +102888,7 @@ Construct a deferred conditional with the value to determine which branch will b
 [section:operator_lp__rp_ deferred_conditional::operator()]
 
 [indexterm2 asio.indexterm.deferred_conditional.operator_lp__rp_..operator()..deferred_conditional] 
-Invoke the conditional branch bsaed on the stored value. 
+Invoke the conditional branch based on the stored value. 
 
 
   template<
@@ -102909,7 +102909,7 @@ Invoke the conditional branch bsaed on the stored value.
 [section:overload1 deferred_conditional::operator() (1 of 2 overloads)]
 
 
-Invoke the conditional branch bsaed on the stored value. 
+Invoke the conditional branch based on the stored value. 
 
 
   template<
@@ -110381,7 +110381,7 @@ Get the value associated with a property object.
 [indexterm1 asio.indexterm.execution__blocking_t..execution::blocking_t]
 
 
-A property to describe what guarantees an executor makes about the blocking behaviour of their execution functions. 
+A property to describe what guarantees an executor makes about the blocking behaviour of its execution functions. 
 
 
   struct blocking_t
@@ -111572,7 +111572,7 @@ A property to describe what guarantees an executor makes about the treatment of 
   [
 
     [[link asio.reference.execution__inline_exception_handling_t__terminate_t [*terminate_t]]]
-    [A sub-property that indicates that invocation of an executor's execution function will terminate the program if any exceptions that are thrown by the submitted function object, if that function object is executed inline. ]
+    [A sub-property that indicates that invocation of an executor's execution function will terminate the program if any exceptions are thrown by the submitted function object, if that function object is executed inline. ]
   
   ]
 
@@ -112238,7 +112238,7 @@ Get the value associated with a property object.
 [indexterm1 asio.indexterm.execution__inline_exception_handling_t__terminate_t..execution::inline_exception_handling_t::terminate_t]
 
 
-A sub-property that indicates that invocation of an executor's execution function will terminate the program if any exceptions that are thrown by the submitted function object, if that function object is executed inline. 
+A sub-property that indicates that invocation of an executor's execution function will terminate the program if any exceptions are thrown by the submitted function object, if that function object is executed inline. 
 
 
   struct terminate_t
@@ -114203,12 +114203,12 @@ A property adapter that is used with the polymorphic executor wrapper to mark pr
 
   [
     [[link asio.reference.execution__prefer_only.is_preferable [*is_preferable]] [static]]
-    [The context_t property can be preferred, it the underlying property can be preferred. ]
+    [The prefer_only property can be preferred, if the underlying property can be preferred. ]
   ]
 
   [
     [[link asio.reference.execution__prefer_only.is_requirable [*is_requirable]] [static]]
-    [The context_t property cannot be required. ]
+    [The prefer_only property cannot be required. ]
   ]
 
 ]
@@ -114239,7 +114239,7 @@ The [link asio.reference.execution__prefer_only `execution::prefer_only`] adapte
 [section:is_preferable execution::prefer_only::is_preferable]
 
 [indexterm2 asio.indexterm.execution__prefer_only.is_preferable..is_preferable..execution::prefer_only] 
-The [link asio.reference.execution__context_t `execution::context_t`] property can be preferred, it the underlying property can be preferred. 
+The [link asio.reference.execution__prefer_only `execution::prefer_only`] property can be preferred, if the underlying property can be preferred. 
 
 
   static constexpr bool is_preferable = automatically_determined;
@@ -114255,7 +114255,7 @@ The [link asio.reference.execution__context_t `execution::context_t`] property c
 [section:is_requirable execution::prefer_only::is_requirable]
 
 [indexterm2 asio.indexterm.execution__prefer_only.is_requirable..is_requirable..execution::prefer_only] 
-The [link asio.reference.execution__context_t `execution::context_t`] property cannot be required. 
+The [link asio.reference.execution__prefer_only `execution::prefer_only`] property cannot be required. 
 
 
   static constexpr bool is_requirable = false;
@@ -116010,7 +116010,7 @@ Destroys all services in the context.
 This function is implemented as follows:
 
 
-* For each service object `svc` in the [link asio.reference.execution_context `execution_context`] set, in reverse order * of the beginning of service object lifetime, performs `delete static_cast<execution_context::service*>(svc)`. 
+* For each service object `svc` in the [link asio.reference.execution_context `execution_context`] set, in reverse order of the beginning of service object lifetime, performs `delete static_cast<execution_context::service*>(svc)`. 
 
 
 
@@ -118630,7 +118630,7 @@ A call wrapper type to bind an executor of type `Executor` to an object of type 
   [
 
     [[link asio.reference.executor_binder.result_type [*result_type]]]
-    [The return type if a function. ]
+    [The return type of a function. ]
   
   ]
 
@@ -118774,7 +118774,7 @@ The type of the function's argument.
 The type of `argument_type` is based on the type `T` of the wrapper's target object:
 
 
-* if `T` is a pointer to a function type accepting a single argument, `argument_type` is a synonym for the return type of `T`;
+* if `T` is a pointer to a function type accepting a single argument, `argument_type` is a synonym for the type of that argument;
 
 
 * if `T` is a class type with a member type `argument_type`, then `argument_type` is a synonym for `T::argument_type`;
@@ -119206,7 +119206,7 @@ The type of the function's first argument.
 The type of `first_argument_type` is based on the type `T` of the wrapper's target object:
 
 
-* if `T` is a pointer to a function type accepting two arguments, `first_argument_type` is a synonym for the return type of `T`;
+* if `T` is a pointer to a function type accepting two arguments, `first_argument_type` is a synonym for the type of the first argument;
 
 
 * if `T` is a class type with a member type `first_argument_type`, then `first_argument_type` is a synonym for `T::first_argument_type`;
@@ -119363,7 +119363,7 @@ Forwarding function call operator.
 [section:result_type executor_binder::result_type]
 
 [indexterm2 asio.indexterm.executor_binder.result_type..result_type..executor_binder] 
-The return type if a function. 
+The return type of a function. 
 
 
   typedef see_below result_type;
@@ -119507,7 +119507,7 @@ The type of the function's second argument.
 The type of `second_argument_type` is based on the type `T` of the wrapper's target object:
 
 
-* if `T` is a pointer to a function type accepting two arguments, `second_argument_type` is a synonym for the return type of `T`;
+* if `T` is a pointer to a function type accepting two arguments, `second_argument_type` is a synonym for the type of the second argument;
 
 
 * if `T` is a class type with a member type `first_argument_type`, then `second_argument_type` is a synonym for `T::second_argument_type`;
@@ -119597,7 +119597,7 @@ An object of type `executor_work_guard` controls ownership of outstanding execut
 
   [
     [[link asio.reference.executor_work_guard.executor_work_guard [*executor_work_guard]] [constructor]]
-    [Constructs a executor_work_guard object for the specified executor. 
+    [Constructs an executor_work_guard object for the specified executor. 
      [hr]
      Copy constructor. 
      [hr]
@@ -119706,7 +119706,7 @@ The underlying executor type.
 [section:executor_work_guard executor_work_guard::executor_work_guard]
 
 [indexterm2 asio.indexterm.executor_work_guard.executor_work_guard..executor_work_guard..executor_work_guard] 
-Constructs a `executor_work_guard` object for the specified executor. 
+Constructs an `executor_work_guard` object for the specified executor. 
 
 
   explicit ``[link asio.reference.executor_work_guard.executor_work_guard.overload1 executor_work_guard]``(
@@ -119733,7 +119733,7 @@ Move constructor.
 [section:overload1 executor_work_guard::executor_work_guard (1 of 3 overloads)]
 
 
-Constructs a `executor_work_guard` object for the specified executor. 
+Constructs an `executor_work_guard` object for the specified executor. 
 
 
   executor_work_guard(
@@ -119934,7 +119934,7 @@ A [link asio.overview.model.completion_tokens completion token] adapter used to 
 
 ]
 
-The [link asio.reference.experimental__as_single_t `experimental::as_single_t`] class is used to indicate that any arguments to the completion handler should be combined and passed as a single argument. If there is already one argument, that argument is passed as-is. If there is more than argument, the arguments are first moved into a `std::tuple` and that tuple is then passed to the completion handler.
+The [link asio.reference.experimental__as_single_t `experimental::as_single_t`] class is used to indicate that any arguments to the completion handler should be combined and passed as a single argument. If there is already one argument, that argument is passed as-is. If there is more than one argument, the arguments are first moved into a `std::tuple` and that tuple is then passed to the completion handler.
 
 
 [heading See Also]
@@ -120199,7 +120199,7 @@ Specify `as_single_t` as the default completion token type.
 
 ]
 
-The [link asio.reference.experimental__as_single_t `experimental::as_single_t`] class is used to indicate that any arguments to the completion handler should be combined and passed as a single argument. If there is already one argument, that argument is passed as-is. If there is more than argument, the arguments are first moved into a `std::tuple` and that tuple is then passed to the completion handler.
+The [link asio.reference.experimental__as_single_t `experimental::as_single_t`] class is used to indicate that any arguments to the completion handler should be combined and passed as a single argument. If there is already one argument, that argument is passed as-is. If there is more than one argument, the arguments are first moved into a `std::tuple` and that tuple is then passed to the completion handler.
 
 
 [heading See Also]
@@ -121096,7 +121096,7 @@ Unless customising the traits, applications will typically use the `concurrent_c
 
 ['Shared] ['objects:] Safe.
 
-The [link asio.reference.basic_concurrent_channel `basic_concurrent_channel`] class template is thread-safe, and would typically be used for passing messages between application code that run on different threads. Consider using [link asio.reference.basic_channel `basic_channel`], and its alias template `channel`, to pass messages between code running in a single thread or on the same strand.
+The [link asio.reference.basic_concurrent_channel `basic_concurrent_channel`] class template is thread-safe, and would typically be used for passing messages between application code that runs on different threads. Consider using [link asio.reference.basic_channel `basic_channel`], and its alias template `channel`, to pass messages between code running in a single thread or on the same strand.
 
 
 [heading See Also]
@@ -121585,7 +121585,7 @@ The main type of a resumable coroutine.
   [
 
     [[link asio.reference.experimental__coro.input_type [*input_type]]]
-    [The value that can be passed into a symmetrical cororoutine. void if asymmetrical. ]
+    [The value that can be passed into a symmetrical coroutine. void if asymmetrical. ]
   
   ]
 
@@ -121599,7 +121599,7 @@ The main type of a resumable coroutine.
   [
 
     [[link asio.reference.experimental__coro.result_type [*result_type]]]
-    [The type received by a co_await or async_resume. Its a combination of yield and return. ]
+    [The type received by a co_await or async_resume. It's a combination of yield and return. ]
   
   ]
 
@@ -122004,7 +122004,7 @@ Get the used executor.
 [section:input_type experimental::coro::input_type]
 
 [indexterm2 asio.indexterm.experimental__coro.input_type..input_type..experimental::coro] 
-The value that can be passed into a symmetrical cororoutine. `void` if asymmetrical. 
+The value that can be passed into a symmetrical coroutine. `void` if asymmetrical. 
 
 
   typedef typename traits::input_type input_type;
@@ -122188,7 +122188,7 @@ The internal promise-type of the coroutine.
 [section:result_type experimental::coro::result_type]
 
 [indexterm2 asio.indexterm.experimental__coro.result_type..result_type..experimental::coro] 
-The type received by a co\_await or async\_resume. Its a combination of yield and return. 
+The type received by a co\_await or async\_resume. It's a combination of yield and return. 
 
 
   typedef typename traits::result_type result_type;
@@ -122278,7 +122278,7 @@ The traits of the coroutine. See [link asio.reference.experimental__coro_traits 
   [
 
     [[link asio.reference.experimental__coro_traits.input_type [*input_type]]]
-    [The value that can be passed into a symmetrical cororoutine. void if asymmetrical. ]
+    [The value that can be passed into a symmetrical coroutine. void if asymmetrical. ]
   
   ]
 
@@ -122417,7 +122417,7 @@ The traits describing the resumable coroutine behaviour.
   [
 
     [[link asio.reference.experimental__coro_traits.input_type [*input_type]]]
-    [The value that can be passed into a symmetrical cororoutine. void if asymmetrical. ]
+    [The value that can be passed into a symmetrical coroutine. void if asymmetrical. ]
   
   ]
 
@@ -122516,7 +122516,7 @@ The error type of the coroutine. `void` for noexcept.
 [section:input_type experimental::coro_traits::input_type]
 
 [indexterm2 asio.indexterm.experimental__coro_traits.input_type..input_type..experimental::coro_traits] 
-The value that can be passed into a symmetrical cororoutine. `void` if asymmetrical. 
+The value that can be passed into a symmetrical coroutine. `void` if asymmetrical. 
 
 
   typedef argument_dependent input_type;
@@ -122699,7 +122699,7 @@ A generator is a coro that returns void and yields value.
   [
 
     [[link asio.reference.experimental__coro.input_type [*input_type]]]
-    [The value that can be passed into a symmetrical cororoutine. void if asymmetrical. ]
+    [The value that can be passed into a symmetrical coroutine. void if asymmetrical. ]
   
   ]
 
@@ -122713,7 +122713,7 @@ A generator is a coro that returns void and yields value.
   [
 
     [[link asio.reference.experimental__coro.result_type [*result_type]]]
-    [The type received by a co_await or async_resume. Its a combination of yield and return. ]
+    [The type received by a co_await or async_resume. It's a combination of yield and return. ]
   
   ]
 
@@ -122843,7 +122843,7 @@ Template parameter `Yield` specifies type or signature used by co\_yield, `Retur
 [indexterm1 asio.indexterm.experimental__is_async_operation_range..experimental::is_async_operation_range]
 
 
-Type trait used to determine whether a type is a range of asynchronous operations that can be used with with `make_parallel_group`. 
+Type trait used to determine whether a type is a range of asynchronous operations that can be used with `make_parallel_group`. 
 
 
   template<
@@ -123293,7 +123293,7 @@ Launches the group and asynchronously waits for completion.
 
 [variablelist
   
-[[cancellation_condition][A function object, called on completion of an operation within the group, that is used to determine whether to cancel the remaining operations. The function object is passed the arguments of the completed operation's handler. To trigger cancellation of the remaining operations, it must return a [link asio.reference.cancellation_type `cancellation_type`] value other than `asio::cancellation_type::none`.]]
+[[cancellation_condition][A function object, called on completion of an operation within the group, that is used to determine whether to cancel the remaining operations. The function object is passed the arguments of the completed operation's handler. To trigger cancellation of the remaining operations, it must return an [link asio.reference.cancellation_type `cancellation_type`] value other than `asio::cancellation_type::none`.]]
 
 [[token][A [link asio.overview.model.completion_tokens completion token] whose signature is comprised of a `std::array<std::size_t, N>` indicating the completion order of the operations, followed by all operations' completion handler arguments.]]
 
@@ -123426,7 +123426,7 @@ A disposable handle for an eager operation.
 
 ]
 
-A promise can be used to initiate an asynchronous option that can be completed later. If the promise gets destroyed before completion, the operation gets a cancel signal and the result is ignored.
+A promise can be used to initiate an asynchronous operation that can be completed later. If the promise gets destroyed before completion, the operation gets a cancel signal and the result is ignored.
 
 A promise fulfills the requirements of async\_operation.
 
@@ -123592,7 +123592,7 @@ Destruct the promise and cancel the operation.
   ~promise();
 
 
-It is safe to destruct a promise of a promise that didn't complete. 
+It is safe to destroy a promise that has not completed. 
 
 
 [endsect]
@@ -123830,7 +123830,7 @@ Launches the group and asynchronously waits for completion.
 
 [variablelist
   
-[[cancellation_condition][A function object, called on completion of an operation within the group, that is used to determine whether to cancel the remaining operations. The function object is passed the arguments of the completed operation's handler. To trigger cancellation of the remaining operations, it must return a [link asio.reference.cancellation_type `cancellation_type`] value other than `asio::cancellation_type::none`.]]
+[[cancellation_condition][A function object, called on completion of an operation within the group, that is used to determine whether to cancel the remaining operations. The function object is passed the arguments of the completed operation's handler. To trigger cancellation of the remaining operations, it must return an [link asio.reference.cancellation_type `cancellation_type`] value other than `asio::cancellation_type::none`.]]
 
 [[token][A [link asio.overview.model.completion_tokens completion token] whose signature is comprised of a `std::vector<std::size_t, Allocator>` indicating the completion order of the operations, followed by a vector for each of the completion signature's arguments.]]
 
@@ -123949,7 +123949,7 @@ A task is a coro that does not yield values.
   [
 
     [[link asio.reference.experimental__coro.input_type [*input_type]]]
-    [The value that can be passed into a symmetrical cororoutine. void if asymmetrical. ]
+    [The value that can be passed into a symmetrical coroutine. void if asymmetrical. ]
   
   ]
 
@@ -123963,7 +123963,7 @@ A task is a coro that does not yield values.
   [
 
     [[link asio.reference.experimental__coro.result_type [*result_type]]]
-    [The type received by a co_await or async_resume. Its a combination of yield and return. ]
+    [The type received by a co_await or async_resume. It's a combination of yield and return. ]
   
   ]
 
@@ -125753,7 +125753,7 @@ The [link asio.reference.generic__basic_endpoint `generic::basic_endpoint`] clas
 
 [heading Remarks]
       
-The socket types sockaddr type must be able to fit into a `sockaddr_storage` structure.
+The socket type's sockaddr type must be able to fit into a `sockaddr_storage` structure.
 
 
 [heading Thread Safety]
@@ -126620,7 +126620,7 @@ The [link asio.reference.generic__basic_endpoint `generic::basic_endpoint`] clas
 
 [heading Remarks]
       
-The socket types sockaddr type must be able to fit into a `sockaddr_storage` structure.
+The socket type's sockaddr type must be able to fit into a `sockaddr_storage` structure.
 
 
 [heading Thread Safety]
@@ -126879,7 +126879,7 @@ The generic socket type.
   [
 
     [[link asio.reference.basic_datagram_socket.shutdown_type [*shutdown_type]]]
-    [Different ways a socket may be shutdown. ]
+    [Different ways a socket may be shut down. ]
   
   ]
 
@@ -127439,7 +127439,7 @@ The [link asio.reference.generic__basic_endpoint `generic::basic_endpoint`] clas
 
 [heading Remarks]
       
-The socket types sockaddr type must be able to fit into a `sockaddr_storage` structure.
+The socket type's sockaddr type must be able to fit into a `sockaddr_storage` structure.
 
 
 [heading Thread Safety]
@@ -127766,7 +127766,7 @@ The generic socket type.
   [
 
     [[link asio.reference.basic_raw_socket.shutdown_type [*shutdown_type]]]
-    [Different ways a socket may be shutdown. ]
+    [Different ways a socket may be shut down. ]
   
   ]
 
@@ -128273,7 +128273,7 @@ The [link asio.reference.generic__basic_endpoint `generic::basic_endpoint`] clas
 
 [heading Remarks]
       
-The socket types sockaddr type must be able to fit into a `sockaddr_storage` structure.
+The socket type's sockaddr type must be able to fit into a `sockaddr_storage` structure.
 
 
 [heading Thread Safety]
@@ -128600,7 +128600,7 @@ The generic socket type.
   [
 
     [[link asio.reference.basic_seq_packet_socket.shutdown_type [*shutdown_type]]]
-    [Different ways a socket may be shutdown. ]
+    [Different ways a socket may be shut down. ]
   
   ]
 
@@ -129106,7 +129106,7 @@ The [link asio.reference.generic__basic_endpoint `generic::basic_endpoint`] clas
 
 [heading Remarks]
       
-The socket types sockaddr type must be able to fit into a `sockaddr_storage` structure.
+The socket type's sockaddr type must be able to fit into a `sockaddr_storage` structure.
 
 
 [heading Thread Safety]
@@ -129496,7 +129496,7 @@ The generic socket type.
   [
 
     [[link asio.reference.basic_stream_socket.shutdown_type [*shutdown_type]]]
-    [Different ways a socket may be shutdown. ]
+    [Different ways a socket may be shut down. ]
   
   ]
 
@@ -130462,7 +130462,7 @@ This typedef uses the C++11 `<chrono>` standard library facility, if available. 
 [indexterm1 asio.indexterm.immediate_executor_binder..immediate_executor_binder]
 
 
-A call wrapper type to bind a immediate executor of type `Executor` to an object of type `T`. 
+A call wrapper type to bind an immediate executor of type `Executor` to an object of type `T`. 
 
 
   template<
@@ -130499,7 +130499,7 @@ A call wrapper type to bind a immediate executor of type `Executor` to an object
   [
 
     [[link asio.reference.immediate_executor_binder.result_type [*result_type]]]
-    [The return type if a function. ]
+    [The return type of a function. ]
   
   ]
 
@@ -130535,7 +130535,7 @@ A call wrapper type to bind a immediate executor of type `Executor` to an object
   
   [
     [[link asio.reference.immediate_executor_binder.immediate_executor_binder [*immediate_executor_binder]] [constructor]]
-    [Construct a immediate executor wrapper for the specified object. 
+    [Construct an immediate executor wrapper for the specified object. 
      [hr]
      Copy constructor. 
      [hr]
@@ -130643,7 +130643,7 @@ The type of the function's argument.
 The type of `argument_type` is based on the type `T` of the wrapper's target object:
 
 
-* if `T` is a pointer to a function type accepting a single argument, `argument_type` is a synonym for the return type of `T`;
+* if `T` is a pointer to a function type accepting a single argument, `argument_type` is a synonym for the type of that argument;
 
 
 * if `T` is a class type with a member type `argument_type`, then `argument_type` is a synonym for `T::argument_type`;
@@ -130727,7 +130727,7 @@ The type of the function's first argument.
 The type of `first_argument_type` is based on the type `T` of the wrapper's target object:
 
 
-* if `T` is a pointer to a function type accepting two arguments, `first_argument_type` is a synonym for the return type of `T`;
+* if `T` is a pointer to a function type accepting two arguments, `first_argument_type` is a synonym for the type of the first argument;
 
 
 * if `T` is a class type with a member type `first_argument_type`, then `first_argument_type` is a synonym for `T::first_argument_type`;
@@ -130806,7 +130806,7 @@ Obtain the associated immediate executor.
 [section:immediate_executor_binder immediate_executor_binder::immediate_executor_binder]
 
 [indexterm2 asio.indexterm.immediate_executor_binder.immediate_executor_binder..immediate_executor_binder..immediate_executor_binder] 
-Construct a immediate executor wrapper for the specified object. 
+Construct an immediate executor wrapper for the specified object. 
 
 
   template<
@@ -130906,7 +130906,7 @@ Move construct from a different immediate executor wrapper type, but specify a d
 [section:overload1 immediate_executor_binder::immediate_executor_binder (1 of 9 overloads)]
 
 
-Construct a immediate executor wrapper for the specified object. 
+Construct an immediate executor wrapper for the specified object. 
 
 
   template<
@@ -131222,7 +131222,7 @@ Forwarding function call operator.
 [section:result_type immediate_executor_binder::result_type]
 
 [indexterm2 asio.indexterm.immediate_executor_binder.result_type..result_type..immediate_executor_binder] 
-The return type if a function. 
+The return type of a function. 
 
 
   typedef see_below result_type;
@@ -131366,7 +131366,7 @@ The type of the function's second argument.
 The type of `second_argument_type` is based on the type `T` of the wrapper's target object:
 
 
-* if `T` is a pointer to a function type accepting two arguments, `second_argument_type` is a synonym for the return type of `T`;
+* if `T` is a pointer to a function type accepting two arguments, `second_argument_type` is a synonym for the type of the second argument;
 
 
 * if `T` is a class type with a member type `first_argument_type`, then `second_argument_type` is a synonym for `T::second_argument_type`;
@@ -133126,7 +133126,7 @@ Destroys all services in the context.
 This function is implemented as follows:
 
 
-* For each service object `svc` in the [link asio.reference.execution_context `execution_context`] set, in reverse order * of the beginning of service object lifetime, performs `delete static_cast<execution_context::service*>(svc)`. 
+* For each service object `svc` in the [link asio.reference.execution_context `execution_context`] set, in reverse order of the beginning of service object lifetime, performs `delete static_cast<execution_context::service*>(svc)`. 
 
 
 
@@ -136729,7 +136729,7 @@ Implements IP version 4 style addresses.
 
      Create an IPv4 address from an IP address string in dotted decimal form. 
 
-     Create an IPv4 address from a IPv4-mapped IPv6 address. ]
+     Create an IPv4 address from an IPv4-mapped IPv6 address. ]
   ]
   
   [
@@ -136915,7 +136915,7 @@ Obtain an address object that represents any address.
   static address_v4 any();
 
 
-This functions returns an address that represents the "any" address `0.0.0.0`.
+This function returns an address that represents the "any" address `0.0.0.0`.
 
 
 [heading Return Value]
@@ -137015,7 +137015,7 @@ The type used to represent an address as an array of bytes.
 
 [heading Remarks]
       
-This type is defined in terms of the C++0x template `std::array` when it is available. Otherwise, it uses `boost:array`. 
+This type is defined in terms of the C++0x template `std::array` when it is available. Otherwise, it uses `boost::array`. 
 
 
 
@@ -137171,7 +137171,7 @@ Create an IPv4 address from an IP address string in dotted decimal form.
   ``  [''''&raquo;''' [link asio.reference.ip__address_v4.make_address_v4.overload8 more...]]``
 
 
-Create an IPv4 address from a IPv4-mapped IPv6 address. 
+Create an IPv4 address from an IPv4-mapped IPv6 address. 
 
 
   address_v4 ``[link asio.reference.ip__address_v4.make_address_v4.overload9 make_address_v4]``(
@@ -137306,7 +137306,7 @@ Create an IPv4 address from an IP address string in dotted decimal form.
 [section:overload9 ip::address_v4::make_address_v4 (9 of 9 overloads)]
 
 
-Create an IPv4 address from a IPv4-mapped IPv6 address. 
+Create an IPv4 address from an IPv4-mapped IPv6 address. 
 
 
   address_v4 make_address_v4(
@@ -137984,7 +137984,7 @@ Represents a range of IPv4 addresses.
     [[link asio.reference.ip__basic_address_range_lt__address_v4__gt_.basic_address_range [*basic_address_range]]]
     [Construct an empty range. 
      [hr]
-     Construct an range that represents the given range of addresses. 
+     Construct a range that represents the given range of addresses. 
      [hr]
      Copy constructor. 
      [hr]
@@ -138121,7 +138121,7 @@ Implements IP version 6 style addresses.
   
   [
     [[link asio.reference.ip__address_v6.is_multicast_org_local [*is_multicast_org_local]]]
-    [Determine whether the address is a org-local multicast address. ]
+    [Determine whether the address is an org-local multicast address. ]
   ]
   
   [
@@ -138218,8 +138218,6 @@ Implements IP version 6 style addresses.
     [Create an IPv6 address from raw bytes and scope ID. 
 
      Create an IPv6 address from an IP address string. 
-
-     Createan IPv6 address from an IP address string. 
 
      Create an IPv4-mapped IPv6 address from an IPv4 address. ]
   ]
@@ -138385,7 +138383,7 @@ Obtain an address object that represents any address.
   static address_v6 any();
 
 
-This functions returns an address that represents the "any" address `::`.
+This function returns an address that represents the "any" address `::`.
 
 
 [heading Return Value]
@@ -138462,7 +138460,7 @@ The type used to represent an address as an array of bytes.
 
 [heading Remarks]
       
-This type is defined in terms of the C++0x template `std::array` when it is available. Otherwise, it uses `boost:array`. 
+This type is defined in terms of the C++0x template `std::array` when it is available. Otherwise, it uses `boost::array`. 
 
 
 
@@ -138566,7 +138564,7 @@ Determine whether the address is a node-local multicast address.
 [section:is_multicast_org_local ip::address_v6::is_multicast_org_local]
 
 [indexterm2 asio.indexterm.ip__address_v6.is_multicast_org_local..is_multicast_org_local..ip::address_v6] 
-Determine whether the address is a org-local multicast address. 
+Determine whether the address is an org-local multicast address. 
 
 
   bool is_multicast_org_local() const;
@@ -138674,10 +138672,6 @@ Create an IPv6 address from an IP address string.
       asio::error_code & ec);
   ``  [''''&raquo;''' [link asio.reference.ip__address_v6.make_address_v6.overload3 more...]]``
 
-
-Createan IPv6 address from an IP address string. 
-
-
   address_v6 ``[link asio.reference.ip__address_v6.make_address_v6.overload4 make_address_v6]``(
       const std::string & str);
   ``  [''''&raquo;''' [link asio.reference.ip__address_v6.make_address_v6.overload4 more...]]``
@@ -138756,7 +138750,7 @@ Create an IPv6 address from an IP address string.
 [section:overload4 ip::address_v6::make_address_v6 (4 of 8 overloads)]
 
 
-Createan IPv6 address from an IP address string. 
+Create an IPv6 address from an IP address string. 
 
 
   address_v6 make_address_v6(
@@ -139397,7 +139391,7 @@ Represents a range of IPv6 addresses.
     [[link asio.reference.ip__basic_address_range_lt__address_v6__gt_.basic_address_range [*basic_address_range]]]
     [Construct an empty range. 
      [hr]
-     Construct an range that represents the given range of addresses. 
+     Construct a range that represents the given range of addresses. 
      [hr]
      Copy constructor. 
      [hr]
@@ -140299,7 +140293,7 @@ The type of the elements pointed to by the iterator.
 
      Create an IPv4 address from an IP address string in dotted decimal form. 
 
-     Create an IPv4 address from a IPv4-mapped IPv6 address. ]
+     Create an IPv4 address from an IPv4-mapped IPv6 address. ]
   ]
   
   [
@@ -140975,7 +140969,7 @@ The type of the elements pointed to by the iterator.
   
   [
     [[link asio.reference.ip__address_v6.is_multicast_org_local [*is_multicast_org_local]]]
-    [Determine whether the address is a org-local multicast address. ]
+    [Determine whether the address is an org-local multicast address. ]
   ]
   
   [
@@ -141073,8 +141067,6 @@ The type of the elements pointed to by the iterator.
 
      Create an IPv6 address from an IP address string. 
 
-     Createan IPv6 address from an IP address string. 
-
      Create an IPv4-mapped IPv6 address from an IPv4 address. ]
   ]
   
@@ -141170,7 +141162,7 @@ Represents a range of IPv4 addresses.
     [[link asio.reference.ip__basic_address_range_lt__address_v4__gt_.basic_address_range [*basic_address_range]]]
     [Construct an empty range. 
      [hr]
-     Construct an range that represents the given range of addresses. 
+     Construct a range that represents the given range of addresses. 
      [hr]
      Copy constructor. 
      [hr]
@@ -141236,7 +141228,7 @@ Construct an empty range.
   ``  [''''&raquo;''' [link asio.reference.ip__basic_address_range_lt__address_v4__gt_.basic_address_range.overload1 more...]]``
 
 
-Construct an range that represents the given range of addresses. 
+Construct a range that represents the given range of addresses. 
 
 
   explicit ``[link asio.reference.ip__basic_address_range_lt__address_v4__gt_.basic_address_range.overload2 basic_address_range]``(
@@ -141278,7 +141270,7 @@ Construct an empty range.
 [section:overload2 ip::basic_address_range< address_v4 >::basic_address_range (2 of 4 overloads)]
 
 
-Construct an range that represents the given range of addresses. 
+Construct a range that represents the given range of addresses. 
 
 
   basic_address_range(
@@ -141614,7 +141606,7 @@ Represents a range of IPv6 addresses.
     [[link asio.reference.ip__basic_address_range_lt__address_v6__gt_.basic_address_range [*basic_address_range]]]
     [Construct an empty range. 
      [hr]
-     Construct an range that represents the given range of addresses. 
+     Construct a range that represents the given range of addresses. 
      [hr]
      Copy constructor. 
      [hr]
@@ -141675,7 +141667,7 @@ Construct an empty range.
   ``  [''''&raquo;''' [link asio.reference.ip__basic_address_range_lt__address_v6__gt_.basic_address_range.overload1 more...]]``
 
 
-Construct an range that represents the given range of addresses. 
+Construct a range that represents the given range of addresses. 
 
 
   explicit ``[link asio.reference.ip__basic_address_range_lt__address_v6__gt_.basic_address_range.overload2 basic_address_range]``(
@@ -141717,7 +141709,7 @@ Construct an empty range.
 [section:overload2 ip::basic_address_range< address_v6 >::basic_address_range (2 of 4 overloads)]
 
 
-Construct an range that represents the given range of addresses. 
+Construct a range that represents the given range of addresses. 
 
 
   basic_address_range(
@@ -146082,7 +146074,7 @@ The [link asio.reference.ip__basic_resolver_entry `ip::basic_resolver_entry`] cl
 [indexterm1 asio.indexterm.ip__basic_resolver_query..ip::basic_resolver_query]
 
 
-An query to be passed to a resolver. 
+A query to be passed to a resolver. 
 
 
   template<
@@ -147807,7 +147799,7 @@ Encapsulates the flags needed for ICMP.
   [
 
     [[link asio.reference.ip__icmp.endpoint [*endpoint]]]
-    [The type of a ICMP endpoint. ]
+    [The type of an ICMP endpoint. ]
   
   ]
 
@@ -147901,7 +147893,7 @@ The [link asio.reference.ip__icmp `ip::icmp`] class contains flags necessary for
 [section:endpoint ip::icmp::endpoint]
 
 [indexterm2 asio.indexterm.ip__icmp.endpoint..endpoint..ip::icmp] 
-The type of a ICMP endpoint. 
+The type of an ICMP endpoint. 
 
 
   typedef basic_endpoint< icmp > endpoint;
@@ -148468,7 +148460,7 @@ The ICMP socket type.
   [
 
     [[link asio.reference.basic_raw_socket.shutdown_type [*shutdown_type]]]
-    [Different ways a socket may be shutdown. ]
+    [Different ways a socket may be shut down. ]
   
   ]
 
@@ -149321,7 +149313,7 @@ Represents an IPv4 network.
      [hr]
      Construct a network based on the specified address and prefix length. 
      [hr]
-     Construct network based on the specified address and netmask. 
+     Construct a network based on the specified address and netmask. 
      [hr]
      Copy constructor. 
      [hr]
@@ -149651,7 +149643,7 @@ Construct a network based on the specified address and prefix length.
   ``  [''''&raquo;''' [link asio.reference.ip__network_v4.network_v4.overload2 more...]]``
 
 
-Construct network based on the specified address and netmask. 
+Construct a network based on the specified address and netmask. 
 
 
   ``[link asio.reference.ip__network_v4.network_v4.overload3 network_v4]``(
@@ -149709,7 +149701,7 @@ Construct a network based on the specified address and prefix length.
 [section:overload3 ip::network_v4::network_v4 (3 of 5 overloads)]
 
 
-Construct network based on the specified address and netmask. 
+Construct a network based on the specified address and netmask. 
 
 
   network_v4(
@@ -151482,7 +151474,7 @@ The TCP acceptor type.
   [
 
     [[link asio.reference.basic_socket_acceptor.shutdown_type [*shutdown_type]]]
-    [Different ways a socket may be shutdown. ]
+    [Different ways a socket may be shut down. ]
   
   ]
 
@@ -152507,7 +152499,7 @@ The TCP socket type.
   [
 
     [[link asio.reference.basic_stream_socket.shutdown_type [*shutdown_type]]]
-    [Different ways a socket may be shutdown. ]
+    [Different ways a socket may be shut down. ]
   
   ]
 
@@ -153501,7 +153493,7 @@ The UDP socket type.
   [
 
     [[link asio.reference.basic_datagram_socket.shutdown_type [*shutdown_type]]]
-    [Different ways a socket may be shutdown. ]
+    [Different ways a socket may be shut down. ]
   
   ]
 
@@ -154132,7 +154124,7 @@ The [link asio.reference.is_async_operation `is_async_operation`] trait detects 
     public integral_constant< bool, automatically_determined >
 
 
-Class template `is_async_operation` is a trait is derived from `true_type` if the expression `T(Args..., token)` initiates an asynchronous operation, where `token` is an unspecified completion token type. Otherwise, `is_async_operation` is derived from `false_type`. 
+Class template `is_async_operation` is a trait that is derived from `true_type` if the expression `T(Args..., token)` initiates an asynchronous operation, where `token` is an unspecified completion token type. Otherwise, `is_async_operation` is derived from `false_type`. 
 
 [heading Requirements]
 
@@ -154413,7 +154405,7 @@ Trait to determine whether a type satisfies the DynamicBuffer\_v2 requirements.
 [indexterm1 asio.indexterm.is_endpoint_sequence..is_endpoint_sequence]
 
 
-Type trait used to determine whether a type is an endpoint sequence that can be used with with `connect` and `async_connect`. 
+Type trait used to determine whether a type is an endpoint sequence that can be used with `connect` and `async_connect`. 
 
 
   template<
@@ -156068,7 +156060,7 @@ The UNIX domain socket type.
   [
 
     [[link asio.reference.basic_datagram_socket.shutdown_type [*shutdown_type]]]
-    [Different ways a socket may be shutdown. ]
+    [Different ways a socket may be shut down. ]
   
   ]
 
@@ -156632,7 +156624,7 @@ The UNIX domain acceptor type.
   [
 
     [[link asio.reference.basic_socket_acceptor.shutdown_type [*shutdown_type]]]
-    [Different ways a socket may be shutdown. ]
+    [Different ways a socket may be shut down. ]
   
   ]
 
@@ -157202,7 +157194,7 @@ The UNIX domain socket type.
   [
 
     [[link asio.reference.basic_seq_packet_socket.shutdown_type [*shutdown_type]]]
-    [Different ways a socket may be shutdown. ]
+    [Different ways a socket may be shut down. ]
   
   ]
 
@@ -157712,7 +157704,7 @@ The UNIX domain acceptor type.
   [
 
     [[link asio.reference.basic_socket_acceptor.shutdown_type [*shutdown_type]]]
-    [Different ways a socket may be shutdown. ]
+    [Different ways a socket may be shut down. ]
   
   ]
 
@@ -158413,7 +158405,7 @@ The UNIX domain socket type.
   [
 
     [[link asio.reference.basic_stream_socket.shutdown_type [*shutdown_type]]]
-    [Different ways a socket may be shutdown. ]
+    [Different ways a socket may be shut down. ]
   
   ]
 
@@ -158864,7 +158856,7 @@ Create a [link asio.reference.trampoline `trampoline`] object for an executor.
 
 [[calls][The maximum number of additional calls (i.e. excluding the call that installs the trampoline) that can be run on the trampoline, if the returned executor installs the trampoline. Pass `(std::numeric_limits<std::size_t>::max)()` to specify that the trampoline places no bound on the number of calls.]]
 
-[[max_inline_depth][The deepest a `blocking.possibly` `execute()` made from inside this trampoline's own frame may run immediately rather than queue, counting the nesting of such immediate calls already underway. A nested function that runs this way runs before the remainder of its caller, ahead of whatever is already queued on the frame. It still spends one of `calls`, the same as a queued call. A value of 0, the default, preserves today's behaviour: every dispatched function queues and runs only as the frame is drained.]]
+[[max_inline_depth][The deepest a `blocking.possibly` `execute()` made from inside this trampoline's own frame may run immediately rather than queue, counting the nesting of such immediate calls already underway. A nested function that runs this way runs before the remainder of its caller, ahead of whatever is already queued on the frame. It still spends one of `calls`, the same as a queued call. A value of 0, the default, means that every dispatched function is queued, and runs only as the frame is drained.]]
 
 ]
 
@@ -158915,7 +158907,7 @@ Create a [link asio.reference.trampoline `trampoline`] object for an execution c
 
 [[calls][The maximum number of additional calls (i.e. excluding the call that installs the trampoline) that can be run on the trampoline, if the returned executor installs the trampoline. Pass `(std::numeric_limits<std::size_t>::max)()` to specify that the trampoline places no bound on the number of calls.]]
 
-[[max_inline_depth][The deepest a `blocking.possibly` `execute()` made from inside this trampoline's own frame may run immediately rather than queue, counting the nesting of such immediate calls already underway. A nested function that runs this way runs before the remainder of its caller, ahead of whatever is already queued on the frame. It still spends one of `calls`, the same as a queued call. A value of 0, the default, preserves today's behaviour: every dispatched function queues and runs only as the frame is drained.]]
+[[max_inline_depth][The deepest a `blocking.possibly` `execute()` made from inside this trampoline's own frame may run immediately rather than queue, counting the nesting of such immediate calls already underway. A nested function that runs this way runs before the remainder of its caller, ahead of whatever is already queued on the frame. It still spends one of `calls`, the same as a queued call. A value of 0, the default, means that every dispatched function is queued, and runs only as the frame is drained.]]
 
 ]
 
@@ -168485,13 +168477,13 @@ The name `prefer` denotes a customisation point object. The expression `asio::pr
 * Otherwise, `(E).require(P0)` if `N == 0` and the expression `(E).require(P0)` is a valid expression.
 
 
-* Otherwise, `require(E, P0)` if `N == 0` and the expression `require(E, P0)` is a valid expression with overload resolution performed in a context that does not include the declaration of the `require` customization point object.
+* Otherwise, `require(E, P0)` if `N == 0` and the expression `require(E, P0)` is a valid expression with overload resolution performed in a context that does not include the declaration of the `require` customisation point object.
 
 
 * Otherwise, `(E).prefer(P0)` if `N == 0` and the expression `(E).prefer(P0)` is a valid expression.
 
 
-* Otherwise, `prefer(E, P0)` if `N == 0` and the expression `prefer(E, P0)` is a valid expression with overload resolution performed in a context that does not include the declaration of the `prefer` customization point object.
+* Otherwise, `prefer(E, P0)` if `N == 0` and the expression `prefer(E, P0)` is a valid expression with overload resolution performed in a context that does not include the declaration of the `prefer` customisation point object.
 
 
 * Otherwise, `E` if `N == 0`.
@@ -168760,7 +168752,7 @@ A customisation point that queries the value of a property.
   constexpr unspecified query = unspecified;
 
 
-The name `query` denotes a customization point object. The expression `asio::query(E, P)` for some subexpressions `E` and `P` (with types `T = decay_t<decltype(E)>` and `Prop = decay_t<decltype(P)>`) is expression-equivalent to:
+The name `query` denotes a customisation point object. The expression `asio::query(E, P)` for some subexpressions `E` and `P` (with types `T = decay_t<decltype(E)>` and `Prop = decay_t<decltype(P)>`) is expression-equivalent to:
 
 
 * If `is_applicable_property_v<T, Prop>` is not a well-formed constant expression with value `true`, `asio::query(E,
@@ -168773,7 +168765,7 @@ The name `query` denotes a customization point object. The expression `asio::que
 * Otherwise, `(E).query(P)` if the expression `(E).query(P)` is well-formed.
 
 
-* Otherwise, `query(E, P)` if the expression `query(E, P)` is a valid expression with overload resolution performed in a context that does not include the declaration of the `query` customization point object.
+* Otherwise, `query(E, P)` if the expression `query(E, P)` is a valid expression with overload resolution performed in a context that does not include the declaration of the `query` customisation point object.
 
 
 * Otherwise, `asio::query(E, P)` is ill-formed. 
@@ -175015,7 +175007,7 @@ The name `require` denotes a customisation point object. The expression `asio::r
 * Otherwise, `(E).require(P0)` if `N == 0` and the expression `(E).require(P0)` is a valid expression.
 
 
-* Otherwise, `require(E, P0)` if `N == 0` and the expression `require(E, P0)` is a valid expression with overload resolution performed in a context that does not include the declaration of the `require` customization point object.
+* Otherwise, `require(E, P0)` if `N == 0` and the expression `require(E, P0)` is a valid expression with overload resolution performed in a context that does not include the declaration of the `require` customisation point object.
 
 
 * Otherwise, `asio::require(asio::require(E, P0), Pn...)` if `N > 0` and the expression `asio::require(asio::require(E, P0), Pn...)` is a valid expression.
@@ -175046,7 +175038,7 @@ A customisation point that applies a concept-enforcing property to an object.
   constexpr unspecified require_concept = unspecified;
 
 
-The name `require_concept` denotes a customization point object. The expression `asio::require_concept(E, P)` for some subexpressions `E` and `P` (with types `T = decay_t<decltype(E)>` and `Prop = decay_t<decltype(P)>`) is expression-equivalent to:
+The name `require_concept` denotes a customisation point object. The expression `asio::require_concept(E, P)` for some subexpressions `E` and `P` (with types `T = decay_t<decltype(E)>` and `Prop = decay_t<decltype(P)>`) is expression-equivalent to:
 
 
 * If `is_applicable_property_v<T, Prop> && Prop::is_requirable_concept` is not a well-formed constant expression with value `true`, `asio::require_concept(E, P)` is ill-formed.
@@ -175058,7 +175050,7 @@ The name `require_concept` denotes a customization point object. The expression 
 * Otherwise, `(E).require_concept(P)` if the expression `(E).require_concept(P)` is well-formed.
 
 
-* Otherwise, `require_concept(E, P)` if the expression `require_concept(E, P)` is a valid expression with overload resolution performed in a context that does not include the declaration of the `require_concept` customization point object.
+* Otherwise, `require_concept(E, P)` if the expression `require_concept(E, P)` is a valid expression with overload resolution performed in a context that does not include the declaration of the `require_concept` customisation point object.
 
 
 * Otherwise, `asio::require_concept(E, P)` is ill-formed. 
@@ -176303,7 +176295,7 @@ Typedef for the typical usage of a signal set.
   [
 
     [[link asio.reference.basic_signal_set.flags [*flags]]]
-    [Enumeration representing the different types of flags that may specified when adding a signal to a set. ]
+    [Enumeration representing the different types of flags that may be specified when adding a signal to a set. ]
   
   ]
 
@@ -176466,7 +176458,7 @@ The [link asio.reference.signal_set_base `signal_set_base`] class is used as a b
   [
 
     [[link asio.reference.signal_set_base.flags [*flags]]]
-    [Enumeration representing the different types of flags that may specified when adding a signal to a set. ]
+    [Enumeration representing the different types of flags that may be specified when adding a signal to a set. ]
   
   ]
 
@@ -176500,7 +176492,7 @@ The [link asio.reference.signal_set_base `signal_set_base`] class is used as a b
 [section:flags signal_set_base::flags]
 
 [indexterm2 asio.indexterm.signal_set_base.flags..flags..signal_set_base] 
-Enumeration representing the different types of flags that may specified when adding a signal to a set. 
+Enumeration representing the different types of flags that may be specified when adding a signal to a set. 
 
   enum flags
 
@@ -176588,7 +176580,7 @@ Protected destructor to prevent deletion through this type.
 [indexterm1 asio.indexterm.socket_base..socket_base]
 
 
-The [link asio.reference.socket_base `socket_base`] class is used as a base for the [link asio.reference.basic_stream_socket `basic_stream_socket`] and [link asio.reference.basic_datagram_socket `basic_datagram_socket`] class templates so that we have a common place to define the shutdown\_type and enum. 
+The [link asio.reference.socket_base `socket_base`] class is used as a base for the [link asio.reference.basic_stream_socket `basic_stream_socket`] and [link asio.reference.basic_datagram_socket `basic_datagram_socket`] class templates so that we have a common place to define the shutdown\_type enum. 
 
 
   class socket_base
@@ -176706,7 +176698,7 @@ The [link asio.reference.socket_base `socket_base`] class is used as a base for 
   [
 
     [[link asio.reference.socket_base.shutdown_type [*shutdown_type]]]
-    [Different ways a socket may be shutdown. ]
+    [Different ways a socket may be shut down. ]
   
   ]
 
@@ -178318,7 +178310,7 @@ Getting the current option value:
 [section:shutdown_type socket_base::shutdown_type]
 
 [indexterm2 asio.indexterm.socket_base.shutdown_type..shutdown_type..socket_base] 
-Different ways a socket may be shutdown. 
+Different ways a socket may be shut down. 
 
   enum shutdown_type
 
@@ -178331,17 +178323,17 @@ Different ways a socket may be shutdown.
 
   [
     [shutdown_receive]
-    [Shutdown the receive side of the socket. ]
+    [Shut down the receive side of the socket. ]
   ]
 
   [
     [shutdown_send]
-    [Shutdown the send side of the socket. ]
+    [Shut down the send side of the socket. ]
   ]
 
   [
     [shutdown_both]
-    [Shutdown both send and receive on the socket. ]
+    [Shut down both send and receive on the socket. ]
   ]
 
 ]
@@ -178572,7 +178564,7 @@ This function is used to launch a new stackful coroutine.
   
 [[ex][Identifies the executor that will run the stackful coroutine.]]
 
-[[function][The coroutine function. The function must be callable the signature: 
+[[function][The coroutine function. The function must be callable with the signature: 
 ``
   void function(basic_yield_context<Executor> yield); 
 ``
@@ -178643,7 +178635,7 @@ This function is used to launch a new stackful coroutine.
   
 [[ctx][Identifies the execution context that will run the stackful coroutine.]]
 
-[[function][The coroutine function. The function must be callable the signature: 
+[[function][The coroutine function. The function must be callable with the signature: 
 ``
   void function(basic_yield_context<Executor> yield); 
 ``
@@ -178714,7 +178706,7 @@ This function is used to launch a new stackful coroutine.
   
 [[ctx][Identifies the current coroutine as a parent of the new coroutine. This specifies that the new coroutine should inherit the executor of the parent. For example, if the parent coroutine is executing in a particular strand, then the new coroutine will execute in the same strand.]]
 
-[[function][The coroutine function. The function must be callable the signature: 
+[[function][The coroutine function. The function must be callable with the signature: 
 ``
   void function(basic_yield_context<Executor> yield); 
 ``
@@ -178790,7 +178782,7 @@ This function is used to launch a new stackful coroutine using the specified sta
 
 [[stack_allocator][Denotes the allocator to be used to allocate the underlying coroutine's stack. The type must meet the StackAllocator requirements.]]
 
-[[function][The coroutine function. The function must be callable the signature: 
+[[function][The coroutine function. The function must be callable with the signature: 
 ``
   void function(basic_yield_context<Executor> yield); 
 ``
@@ -178866,7 +178858,7 @@ This function is used to launch a new stackful coroutine.
 
 [[stack_allocator][Denotes the allocator to be used to allocate the underlying coroutine's stack. The type must meet the StackAllocator requirements.]]
 
-[[function][The coroutine function. The function must be callable the signature: 
+[[function][The coroutine function. The function must be callable with the signature: 
 ``
   void function(basic_yield_context<Executor> yield); 
 ``
@@ -178942,7 +178934,7 @@ This function is used to launch a new stackful coroutine using the specified sta
 
 [[stack_allocator][Denotes the allocator to be used to allocate the underlying coroutine's stack. The type must meet the StackAllocator requirements.]]
 
-[[function][The coroutine function. The function must be callable the signature: 
+[[function][The coroutine function. The function must be callable with the signature: 
 ``
   void function(basic_yield_context<Executor> yield); 
 ``
@@ -185134,7 +185126,7 @@ The thread pool class is an execution context where functions are permitted to r
   
 ['Distinct] ['objects:] Safe.
 
-['Shared] ['objects:] Safe, with the specific exceptions of the [link asio.reference.thread_pool.join `join()`] [link asio.reference.thread_pool.wait `wait()`] and [link asio.reference.execution_context.notify_fork `notify_fork()`] functions. The [link asio.reference.thread_pool.join `join()`] and [link asio.reference.thread_pool.wait `wait()`] functions must not be called at the same time as other calls to [link asio.reference.thread_pool.join `join()`] or [link asio.reference.thread_pool.wait `wait()`] on the same pool. The [link asio.reference.execution_context.notify_fork `notify_fork()`] function should not be called while any [link asio.reference.thread_pool `thread_pool`] function, or any function on an I/O object that is associated with the [link asio.reference.thread_pool `thread_pool`], is being called in another thread. (In effect, this means that [link asio.reference.execution_context.notify_fork `notify_fork()`] is safe only on a thread pool that has no internal or attached threads at the time.)
+['Shared] ['objects:] Safe, with the specific exceptions of the [link asio.reference.thread_pool.join `join()`], [link asio.reference.thread_pool.wait `wait()`] and [link asio.reference.execution_context.notify_fork `notify_fork()`] functions. The [link asio.reference.thread_pool.join `join()`] and [link asio.reference.thread_pool.wait `wait()`] functions must not be called at the same time as other calls to [link asio.reference.thread_pool.join `join()`] or [link asio.reference.thread_pool.wait `wait()`] on the same pool. The [link asio.reference.execution_context.notify_fork `notify_fork()`] function should not be called while any [link asio.reference.thread_pool `thread_pool`] function, or any function on an I/O object that is associated with the [link asio.reference.thread_pool `thread_pool`], is being called in another thread. (In effect, this means that [link asio.reference.execution_context.notify_fork `notify_fork()`] is safe only on a thread pool that has no internal or attached threads at the time.)
 
 
 [heading Submitting tasks to the pool]
@@ -186866,7 +186858,7 @@ Destroys all services in the context.
 This function is implemented as follows:
 
 
-* For each service object `svc` in the [link asio.reference.execution_context `execution_context`] set, in reverse order * of the beginning of service object lifetime, performs `delete static_cast<execution_context::service*>(svc)`. 
+* For each service object `svc` in the [link asio.reference.execution_context `execution_context`] set, in reverse order of the beginning of service object lifetime, performs `delete static_cast<execution_context::service*>(svc)`. 
 
 
 
@@ -188243,7 +188235,7 @@ The thread pool class is an execution context where functions are permitted to r
   
 ['Distinct] ['objects:] Safe.
 
-['Shared] ['objects:] Safe, with the specific exceptions of the [link asio.reference.thread_pool.join `join()`] [link asio.reference.thread_pool.wait `wait()`] and [link asio.reference.execution_context.notify_fork `notify_fork()`] functions. The [link asio.reference.thread_pool.join `join()`] and [link asio.reference.thread_pool.wait `wait()`] functions must not be called at the same time as other calls to [link asio.reference.thread_pool.join `join()`] or [link asio.reference.thread_pool.wait `wait()`] on the same pool. The [link asio.reference.execution_context.notify_fork `notify_fork()`] function should not be called while any [link asio.reference.thread_pool `thread_pool`] function, or any function on an I/O object that is associated with the [link asio.reference.thread_pool `thread_pool`], is being called in another thread. (In effect, this means that [link asio.reference.execution_context.notify_fork `notify_fork()`] is safe only on a thread pool that has no internal or attached threads at the time.)
+['Shared] ['objects:] Safe, with the specific exceptions of the [link asio.reference.thread_pool.join `join()`], [link asio.reference.thread_pool.wait `wait()`] and [link asio.reference.execution_context.notify_fork `notify_fork()`] functions. The [link asio.reference.thread_pool.join `join()`] and [link asio.reference.thread_pool.wait `wait()`] functions must not be called at the same time as other calls to [link asio.reference.thread_pool.join `join()`] or [link asio.reference.thread_pool.wait `wait()`] on the same pool. The [link asio.reference.execution_context.notify_fork `notify_fork()`] function should not be called while any [link asio.reference.thread_pool `thread_pool`] function, or any function on an I/O object that is associated with the [link asio.reference.thread_pool `thread_pool`], is being called in another thread. (In effect, this means that [link asio.reference.execution_context.notify_fork `notify_fork()`] is safe only on a thread pool that has no internal or attached threads at the time.)
 
 
 [heading Submitting tasks to the pool]
@@ -188320,7 +188312,7 @@ Destroys all services in the context.
 This function is implemented as follows:
 
 
-* For each service object `svc` in the [link asio.reference.execution_context `execution_context`] set, in reverse order * of the beginning of service object lifetime, performs `delete static_cast<execution_context::service*>(svc)`. 
+* For each service object `svc` in the [link asio.reference.execution_context `execution_context`] set, in reverse order of the beginning of service object lifetime, performs `delete static_cast<execution_context::service*>(svc)`. 
 
 
 
@@ -188660,7 +188652,7 @@ Stops the threads.
   void stop();
 
 
-This function stops the threads as soon as possible. As a result of calling `stop()`, pending function objects may be never be invoked. 
+This function stops the threads as soon as possible. As a result of calling `stop()`, pending function objects may never be invoked. 
 
 
 [endsect]
@@ -192798,7 +192790,7 @@ Start an asynchronous wait on the object handle.
       WaitToken && token = default_completion_token_t< executor_type >());
 
 
-This function is be used to initiate an asynchronous wait against the object handle. It is an initiating function for an [link asio.overview.model.async_ops asynchronous operation], and always returns immediately.
+This function is used to initiate an asynchronous wait against the object handle. It is an initiating function for an [link asio.overview.model.async_ops asynchronous operation], and always returns immediately.
 
 
 [heading Parameters]
