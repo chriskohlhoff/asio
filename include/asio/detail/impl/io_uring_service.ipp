@@ -888,6 +888,22 @@ public:
 
     op_queue<operation> ops;
     o->service_->run(0, ops);
+
+    // A run reaps a limited batch of completions, and the read above has
+    // consumed the eventfd. Signal it again so that the reactor comes back
+    // for any completions that remain.
+    for (std::size_t i = 0; i < o->service_->rings_.size(); ++i)
+    {
+      if (::io_uring_cq_ready(&o->service_->rings_[i].ring_) > 0)
+      {
+        uint64_t counter(1UL);
+        int result = ::write(o->service_->event_fd_,
+            &counter, sizeof(uint64_t));
+        (void)result;
+        break;
+      }
+    }
+
     o->service_->scheduler_.post_deferred_completions(ops);
 
     return not_done;
