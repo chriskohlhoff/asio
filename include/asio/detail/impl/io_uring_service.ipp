@@ -845,15 +845,21 @@ void io_uring_service::init_ring()
     asio::detail::throw_error(ec, "eventfd");
   }
 
-  int result = ::io_uring_register_eventfd(&rings_[0].ring_, event_fd_);
-  if (result < 0)
+  // Operations may be started on any ring, so every ring must signal the
+  // eventfd when it has completions.
+  for (std::size_t i = 0; i < rings_.size(); ++i)
   {
-    ::close(event_fd_);
-    for (std::size_t i = 0; i < rings_.size(); ++i)
-      ::io_uring_queue_exit(&rings_[i].ring_);
-    asio::error_code ec(-result,
-        asio::error::get_system_category());
-    asio::detail::throw_error(ec, "io_uring_queue_init");
+    int result = ::io_uring_register_eventfd(&rings_[i].ring_, event_fd_);
+    if (result < 0)
+    {
+      ::close(event_fd_);
+      event_fd_ = -1;
+      for (std::size_t j = 0; j < rings_.size(); ++j)
+        ::io_uring_queue_exit(&rings_[j].ring_);
+      asio::error_code ec(-result,
+          asio::error::get_system_category());
+      asio::detail::throw_error(ec, "io_uring_register_eventfd");
+    }
   }
 #endif // !defined(ASIO_HAS_IO_URING_AS_DEFAULT)
 }
