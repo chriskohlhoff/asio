@@ -76,7 +76,8 @@ public:
 #endif // defined(ASIO_ENABLE_BUFFER_DEBUGGING)
 
     // Map non-portable errors to their portable counterparts.
-    if (ec.value() == ERROR_HANDLE_EOF)
+    if (ec.value() == ERROR_HANDLE_EOF
+        || ec.value() == ERROR_BROKEN_PIPE)
       ec = asio::error::eof;
 
     ASIO_ERROR_LOCATION(ec);

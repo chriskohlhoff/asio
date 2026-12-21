@@ -87,6 +87,14 @@ void handle_write(const asio::error_code& err,
   ASIO_CHECK(bytes_transferred == sizeof(write_data));
 }
 
+void handle_read_eof(const asio::error_code& err,
+    size_t bytes_transferred, bool* called)
+{
+  *called = true;
+  ASIO_CHECK(err == asio::error::eof);
+  ASIO_CHECK(bytes_transferred == 0);
+}
+
 void test()
 {
 #if defined(ASIO_HAS_PIPE)
@@ -140,6 +148,55 @@ void test()
 #endif // defined(ASIO_HAS_PIPE)
 }
 
+void test_eof()
+{
+#if defined(ASIO_HAS_PIPE)
+  using namespace asio;
+
+  namespace bindns = std;
+  using bindns::placeholders::_1;
+  using bindns::placeholders::_2;
+
+  try
+  {
+    asio::io_context io_context;
+
+    readable_pipe p1(io_context);
+    writable_pipe p2(io_context);
+    connect_pipe(p1, p2);
+
+    const char write_data = '.';
+    asio::write(p2, asio::buffer(&write_data, 1));
+    p2.close();
+
+    char read_buffer[1];
+    asio::error_code ec;
+    std::size_t bytes_transferred =
+      p1.read_some(asio::buffer(read_buffer), ec);
+    ASIO_CHECK(!ec);
+    ASIO_CHECK(bytes_transferred == sizeof(read_buffer));
+    ASIO_CHECK(read_buffer[0] == write_data);
+
+    bytes_transferred = p1.read_some(asio::buffer(read_buffer), ec);
+    ASIO_CHECK(ec == asio::error::eof);
+    ASIO_CHECK(bytes_transferred == 0);
+
+    bool read_completed = false;
+    p1.async_read_some(asio::buffer(read_buffer),
+        bindns::bind(handle_read_eof,
+          _1, _2, &read_completed));
+
+    io_context.run();
+
+    ASIO_CHECK(read_completed);
+  }
+  catch (std::exception&)
+  {
+    ASIO_CHECK(false);
+  }
+#endif // defined(ASIO_HAS_PIPE)
+}
+
 } // namespace connect_pipe_compile
 
 //------------------------------------------------------------------------------
@@ -149,4 +206,5 @@ ASIO_TEST_SUITE
   "connect_pipe",
   ASIO_COMPILE_TEST_CASE(connect_pipe_compile::test)
   ASIO_TEST_CASE(connect_pipe_runtime::test)
+  ASIO_TEST_CASE(connect_pipe_runtime::test_eof)
 )

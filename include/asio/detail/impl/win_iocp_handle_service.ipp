@@ -473,7 +473,8 @@ size_t win_iocp_handle_service::do_read(
     DWORD last_error = ::GetLastError();
     if (last_error != ERROR_IO_PENDING && last_error != ERROR_MORE_DATA)
     {
-      if (last_error == ERROR_HANDLE_EOF)
+      if (last_error == ERROR_HANDLE_EOF
+          || last_error == ERROR_BROKEN_PIPE)
       {
         ec = asio::error::eof;
       }
@@ -494,7 +495,8 @@ size_t win_iocp_handle_service::do_read(
   if (!ok)
   {
     DWORD last_error = ::GetLastError();
-    if (last_error == ERROR_HANDLE_EOF)
+    if (last_error == ERROR_HANDLE_EOF
+        || last_error == ERROR_BROKEN_PIPE)
     {
       ec = asio::error::eof;
     }
