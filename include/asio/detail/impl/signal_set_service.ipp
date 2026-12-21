@@ -325,7 +325,7 @@ asio::error_code signal_set_service::add(
 #if !defined(ASIO_HAS_SIGACTION)
   if (f != signal_set_base::flags::dont_care)
   {
-    ec = asio::error::operation_not_supported;
+    ec = asio::error::not_supported;
     return ec;
   }
 #endif // !defined(ASIO_HAS_SIGACTION)
