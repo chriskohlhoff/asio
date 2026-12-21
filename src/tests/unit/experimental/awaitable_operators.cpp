@@ -25,6 +25,8 @@
 #include "asio/detached.hpp"
 #include "asio/io_context.hpp"
 #include "asio/post.hpp"
+#include "asio/steady_timer.hpp"
+#include "asio/use_awaitable.hpp"
 #include "../unit_test.hpp"
 
 using asio::awaitable;
@@ -49,6 +51,14 @@ awaitable<void> void_ex()
 {
   throw std::runtime_error("exception");
   co_return;
+}
+
+awaitable<void> void_throw_after(asio::chrono::steady_clock::duration delay,
+    const char* message)
+{
+  asio::steady_timer timer(co_await asio::this_coro::executor, delay);
+  co_await timer.async_wait(asio::use_awaitable);
+  throw std::runtime_error(message);
 }
 
 awaitable<void> void_post_loop()
@@ -107,6 +117,42 @@ awaitable<void> do_test_and_awaitable_operator()
 
   co_await (void_ok() && void_ok());
   co_await (void_ok() && void_ok() && void_ok());
+  {
+    bool caught = false;
+    try { co_await (void_throw_after(asio::chrono::milliseconds(50), "left")
+        && void_throw_after(asio::chrono::milliseconds(5), "right")); }
+    catch (const asio::multiple_exceptions& e)
+    {
+      caught = true;
+      bool first_is_right = false;
+      try { std::rethrow_exception(e.first_exception()); }
+      catch (const std::runtime_error& e2)
+      {
+        first_is_right = std::string(e2.what()) == "right";
+      }
+      ASIO_CHECK(first_is_right);
+    }
+    ASIO_CHECK(caught);
+  }
+
+  {
+    bool caught = false;
+    try { co_await (void_throw_after(asio::chrono::milliseconds(5), "left")
+        && void_throw_after(asio::chrono::milliseconds(50), "right")); }
+    catch (const asio::multiple_exceptions& e)
+    {
+      caught = true;
+      bool first_is_left = false;
+      try { std::rethrow_exception(e.first_exception()); }
+      catch (const std::runtime_error& e2)
+      {
+        first_is_left = std::string(e2.what()) == "left";
+      }
+      ASIO_CHECK(first_is_left);
+    }
+    ASIO_CHECK(caught);
+  }
+
   try { co_await (void_ex() && void_ok()); } catch (...) {}
   try { co_await (void_ex() && void_ok() && void_ok()); } catch (...) {}
   try { co_await (void_ex() && void_post_loop()); } catch (...) {}
