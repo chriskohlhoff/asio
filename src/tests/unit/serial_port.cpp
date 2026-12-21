@@ -21,6 +21,13 @@
 #include "asio/io_context.hpp"
 #include "unit_test.hpp"
 
+#if defined(ASIO_HAS_SERIAL_PORT) && defined(__linux__)
+# include <fcntl.h>
+# include <stdlib.h>
+# include <termios.h>
+# include <unistd.h>
+#endif // defined(ASIO_HAS_SERIAL_PORT) && defined(__linux__)
+
 //------------------------------------------------------------------------------
 
 // serial_port_compile test
@@ -162,8 +169,92 @@ void test()
 
 //------------------------------------------------------------------------------
 
+// serial_port_open test
+// ~~~~~~~~~~~~~~~~~~~~~
+// The following test checks that opening a serial port preserves its settings.
+
+namespace serial_port_open {
+
+void test()
+{
+#if defined(ASIO_HAS_SERIAL_PORT) && defined(__linux__)
+  int master_fd = ::posix_openpt(O_RDWR | O_NOCTTY);
+  ASIO_CHECK(master_fd >= 0);
+  if (master_fd < 0)
+    return;
+
+  int result = ::grantpt(master_fd);
+  if (result == 0)
+    result = ::unlockpt(master_fd);
+  ASIO_CHECK(result == 0);
+
+  const char* device = result == 0 ? ::ptsname(master_fd) : 0;
+  ASIO_CHECK(device != 0);
+
+  int slave_fd = device != 0
+    ? ::open(device, O_RDWR | O_NOCTTY | O_NONBLOCK) : -1;
+  ASIO_CHECK(slave_fd >= 0);
+  if (slave_fd < 0)
+  {
+    ::close(master_fd);
+    return;
+  }
+
+  termios expected;
+  result = ::tcgetattr(slave_fd, &expected);
+  ASIO_CHECK(result == 0);
+  if (result == 0)
+  {
+    expected.c_iflag = IGNBRK | ICRNL | IXOFF;
+    expected.c_oflag = OPOST | ONLCR;
+    expected.c_lflag = ICANON | ECHO | ISIG;
+    expected.c_cflag &= ~(CSIZE | PARENB | CSTOPB);
+    expected.c_cflag |= CS7 | PARENB | CSTOPB | CREAD | CLOCAL;
+
+    result = ::tcsetattr(slave_fd, TCSANOW, &expected);
+    ASIO_CHECK(result == 0);
+    result = ::tcgetattr(slave_fd, &expected);
+    ASIO_CHECK(result == 0);
+  }
+
+  if (result == 0)
+  {
+    asio::io_context ioc;
+    asio::serial_port port(ioc);
+    asio::error_code ec;
+    port.open(device, ec);
+    ASIO_CHECK(!ec);
+    ASIO_CHECK(port.is_open());
+
+    termios actual;
+    result = ::tcgetattr(port.native_handle(), &actual);
+    ASIO_CHECK(result == 0);
+    if (result == 0)
+    {
+      ASIO_CHECK(actual.c_iflag == expected.c_iflag);
+      ASIO_CHECK(actual.c_oflag == expected.c_oflag);
+      ASIO_CHECK(actual.c_cflag == expected.c_cflag);
+      ASIO_CHECK(actual.c_lflag == expected.c_lflag);
+      ASIO_CHECK(actual.c_line == expected.c_line);
+      for (int i = 0; i < NCCS; ++i)
+        ASIO_CHECK(actual.c_cc[i] == expected.c_cc[i]);
+      ASIO_CHECK(::cfgetispeed(&actual) == ::cfgetispeed(&expected));
+      ASIO_CHECK(::cfgetospeed(&actual) == ::cfgetospeed(&expected));
+    }
+  }
+
+  ::close(slave_fd);
+  ::close(master_fd);
+#endif // defined(ASIO_HAS_SERIAL_PORT) && defined(__linux__)
+}
+
+} // namespace serial_port_open
+
+//------------------------------------------------------------------------------
+
 ASIO_TEST_SUITE
 (
   "serial_port",
   ASIO_COMPILE_TEST_CASE(serial_port_compile::test)
+  ASIO_TEST_CASE(serial_port_open::test)
 )
