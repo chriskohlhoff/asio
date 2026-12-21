@@ -87,7 +87,7 @@ awaitable<void, Executor> operator&&(
     );
 
   if (ex0 && ex1)
-    throw multiple_exceptions(ex0);
+    throw multiple_exceptions(order[0] == 0 ? ex0 : ex1);
   if (ex0)
     std::rethrow_exception(ex0);
   if (ex1)
@@ -116,7 +116,7 @@ awaitable<U, Executor> operator&&(
     );
 
   if (ex0 && ex1)
-    throw multiple_exceptions(ex0);
+    throw multiple_exceptions(order[0] == 0 ? ex0 : ex1);
   if (ex0)
     std::rethrow_exception(ex0);
   if (ex1)
@@ -145,7 +145,7 @@ awaitable<T, Executor> operator&&(
     );
 
   if (ex0 && ex1)
-    throw multiple_exceptions(ex0);
+    throw multiple_exceptions(order[0] == 0 ? ex0 : ex1);
   if (ex0)
     std::rethrow_exception(ex0);
   if (ex1)
@@ -174,7 +174,7 @@ awaitable<std::tuple<T, U>, Executor> operator&&(
     );
 
   if (ex0 && ex1)
-    throw multiple_exceptions(ex0);
+    throw multiple_exceptions(order[0] == 0 ? ex0 : ex1);
   if (ex0)
     std::rethrow_exception(ex0);
   if (ex1)
@@ -205,7 +205,7 @@ awaitable<std::tuple<T..., std::monostate>, Executor> operator&&(
     );
 
   if (ex0 && ex1)
-    throw multiple_exceptions(ex0);
+    throw multiple_exceptions(order[0] == 0 ? ex0 : ex1);
   if (ex0)
     std::rethrow_exception(ex0);
   if (ex1)
@@ -234,7 +234,7 @@ awaitable<std::tuple<T..., U>, Executor> operator&&(
     );
 
   if (ex0 && ex1)
-    throw multiple_exceptions(ex0);
+    throw multiple_exceptions(order[0] == 0 ? ex0 : ex1);
   if (ex0)
     std::rethrow_exception(ex0);
   if (ex1)
