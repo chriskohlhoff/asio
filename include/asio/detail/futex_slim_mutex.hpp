@@ -87,10 +87,18 @@ public:
 private:
   friend class conditionally_enabled_mutex<futex_slim_mutex>;
 
+  // Some 32-bit Linux ABIs only expose futex_time64. Neither operation
+  // below uses a timeout, so the two system calls are interchangeable.
+#if defined(SYS_futex)
+  static constexpr long futex_syscall = SYS_futex;
+#else // defined(SYS_futex)
+  static constexpr long futex_syscall = SYS_futex_time64;
+#endif // defined(SYS_futex)
+
   // Block until the value stored at state_ is no longer equal to val.
   ASIO_NEVER_INLINE void futex_wait(int val)
   {
-    int result = ::syscall(SYS_futex, futex_addr(), FUTEX_WAIT_PRIVATE,
+    int result = ::syscall(futex_syscall, futex_addr(), FUTEX_WAIT_PRIVATE,
         val, static_cast<const struct timespec*>(0), 0, 0);
     (void)result; // EAGAIN/EINTR are handled by the caller's retry loop,
                   // and other errors cannot occur for correct usage.
@@ -99,7 +107,7 @@ private:
   // Wake at most one thread blocked in futex_wait() on state_.
   ASIO_NEVER_INLINE void futex_wake()
   {
-    ::syscall(SYS_futex, futex_addr(), FUTEX_WAKE_PRIVATE, 1, 0, 0, 0);
+    ::syscall(futex_syscall, futex_addr(), FUTEX_WAKE_PRIVATE, 1, 0, 0, 0);
   }
 
   int* futex_addr()
