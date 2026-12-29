@@ -2,8 +2,7 @@ name: asio CI for Windows
 
 on:
   push:
-    branches: [ master, citest-*, feature/* ]
-  pull_request:
+    branches: [ master, citest-* ]
   workflow_dispatch:
 
 concurrency:

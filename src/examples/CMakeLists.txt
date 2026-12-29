@@ -5,7 +5,7 @@ include(../../cmake/enable_import_std.cmake)
 project(asio_examples DESCRIPTION "Examples for Asio" LANGUAGES CXX)
 
 if(PROJECT_IS_TOP_LEVEL)
-    find_package(asio 1.38.0.62 EXACT REQUIRED)
+    find_package(asio 1.40.0.24 EXACT REQUIRED)
 
     enable_testing()
 else()

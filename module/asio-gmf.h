@@ -56,12 +56,14 @@
 #include <new>
 #include <optional>
 #include <ostream>
+#include <ranges>
 #include <source_location>
+#include <span>
 #include <sstream>
 #include <stdexcept>
 #include <streambuf>
-#include <string>
 #include <string_view>
+#include <string>
 #include <system_error>
 #include <thread>
 #include <tuple>

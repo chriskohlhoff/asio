@@ -13,7 +13,7 @@ project(
     DESCRIPTION "Modularized asio for C++20"
     HOMEPAGE_URL "https://github.com/DanielaE/asio/tree/module"
     LANGUAGES CXX
-    VERSION 1.38.0.62
+    VERSION 1.40.0.24
 )
 
 set(CMAKE_CXX_EXTENSIONS OFF)

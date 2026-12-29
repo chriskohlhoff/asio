@@ -34,9 +34,9 @@ namespace asio {
 ASIO_INLINE_NAMESPACE_BEGIN
 namespace detail {
 
-const int trampoline_depth_bits = 8;
+inline const int trampoline_depth_bits = 8;
 
-const std::uint64_t trampoline_id_mask =
+inline const std::uint64_t trampoline_id_mask =
   (std::uint64_t(1) << (64 - trampoline_depth_bits)) - 1;
 
 inline std::uint64_t make_trampoline_id(
