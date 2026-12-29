@@ -386,7 +386,7 @@ namespace socket_errc {
 namespace resolver_errc {
   // Simulates the proposed resolver_errc scoped enum.
   using error::host_not_found;
-  const error::netdb_errors try_again = error::host_not_found_try_again;
+  inline const error::netdb_errors try_again = error::host_not_found_try_again;
   using error::service_not_found;
 } // namespace resolver_errc
 ASIO_INLINE_NAMESPACE_END

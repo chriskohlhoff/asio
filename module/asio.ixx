@@ -53,9 +53,9 @@ export {
 } // extern "C++"
 #endif
 
-module :private;
+// XXX module :private;
 
-#include "asio/impl/src.hpp"
+// XXX #include "asio/impl/src.hpp"
 #if defined(ASIO_USE_SSL)
-#	include "asio/ssl/impl/src.hpp"
+// XXX #	include "asio/ssl/impl/src.hpp"
 #endif

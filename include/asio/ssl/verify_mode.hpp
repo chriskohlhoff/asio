@@ -37,23 +37,23 @@ typedef int verify_mode;
 
 #if defined(GENERATING_DOCUMENTATION)
 /// No verification.
-const int verify_none = implementation_defined;
+inline const int verify_none = implementation_defined;
 
 /// Verify the peer.
-const int verify_peer = implementation_defined;
+inline const int verify_peer = implementation_defined;
 
 /// Fail verification if the peer has no certificate. Ignored unless
 /// @ref verify_peer is set.
-const int verify_fail_if_no_peer_cert = implementation_defined;
+inline const int verify_fail_if_no_peer_cert = implementation_defined;
 
 /// Do not request client certificate on renegotiation. Ignored unless
 /// @ref verify_peer is set.
-const int verify_client_once = implementation_defined;
+inline const int verify_client_once = implementation_defined;
 #else
-const int verify_none = SSL_VERIFY_NONE;
-const int verify_peer = SSL_VERIFY_PEER;
-const int verify_fail_if_no_peer_cert = SSL_VERIFY_FAIL_IF_NO_PEER_CERT;
-const int verify_client_once = SSL_VERIFY_CLIENT_ONCE;
+inline const int verify_none = SSL_VERIFY_NONE;
+inline const int verify_peer = SSL_VERIFY_PEER;
+inline const int verify_fail_if_no_peer_cert = SSL_VERIFY_FAIL_IF_NO_PEER_CERT;
+inline const int verify_client_once = SSL_VERIFY_CLIENT_ONCE;
 #endif
 
 } // namespace ssl
