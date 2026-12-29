@@ -5,15 +5,12 @@
 cmake_minimum_required(VERSION 4.5)
 
 if(CMAKE_CXX_STANDARD LESS 20)
-    message(
-        FATAL_ERROR
-        "At least C++20 required but have ${CMAKE_CXX_STANDARD}"
-    )
+    message(FATAL_ERROR "At least C++20 required but have ${CMAKE_CXX_STANDARD}")
 endif()
 
 project(
     asio
-    DESCRIPTION "Modularized Asio for C++20"
+    DESCRIPTION "Modularized asio for C++20"
     HOMEPAGE_URL "https://github.com/DanielaE/asio/tree/module"
     LANGUAGES CXX
     VERSION 1.38.0.62
@@ -22,15 +19,41 @@ project(
 set(CMAKE_CXX_EXTENSIONS OFF)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 
+set(CMAKE_INSTALL_MESSAGE LAZY)
+
+# ---------------------------------------------------------------------------
+# Ensure binaries find the correct libstdc++ at runtime when using a
+# non-system GCC (e.g. /opt/gcc-16). Without this, CTest fails because the
+# dynamic linker finds the system's older libstdc++ which lacks required
+# GLIBCXX symbols.
+# ---------------------------------------------------------------------------
+if(CMAKE_CXX_COMPILER_ID STREQUAL "GNU")
+    set(_suffix .so)
+    if(APPLE)
+        set(_suffix .dylib)
+    endif()
+    execute_process(
+        COMMAND ${CMAKE_CXX_COMPILER} -print-file-name=libstdc++${_suffix}
+        OUTPUT_VARIABLE _gcc_stdcxx_path
+        OUTPUT_STRIP_TRAILING_WHITESPACE
+    )
+    if(_gcc_stdcxx_path)
+        cmake_path(GET _gcc_stdcxx_path PARENT_PATH _gcc_lib_dir)
+        get_filename_component(_gcc_lib_dir "${_gcc_lib_dir}" REALPATH)
+        list(APPEND CMAKE_BUILD_RPATH "${_gcc_lib_dir}")
+        message(STATUS "GCC libstdc++ rpath: ${_gcc_lib_dir}")
+    endif()
+endif()
+
+message(STATUS "Cmake is: ${CMAKE_VERSION} modules scan: ${CMAKE_CXX_SCAN_FOR_MODULES}")
+
+file(GLOB_RECURSE _public_headers "include/asio/*.hpp" "include/asio/*.ipp")
+
 add_library(asio STATIC)
 add_library(asio::asio ALIAS asio)
 
 option(ASIO_IMPORT_STD "Enable 'import std;' support for ASIO module" OFF)
-option(
-    ASIO_ATTACH_TO_GLOBAL_MODULE
-    "Enable 'extern \"C++\" block for ASIO module"
-    OFF
-)
+option(ASIO_ATTACH_TO_GLOBAL_MODULE "Enable 'extern \"C++\" block for ASIO module" OFF)
 if(ASIO_IMPORT_STD AND CMAKE_CXX_STDLIB_MODULES_JSON)
     target_compile_definitions(asio PRIVATE ASIO_HAS_IMPORT_STD)
     if(ASIO_ATTACH_TO_GLOBAL_MODULE)
@@ -44,17 +67,11 @@ if(ASIO_ENABLE_SSL)
     target_compile_definitions(asio PUBLIC ASIO_USE_SSL)
     # Add OpenSSL include directories for module compilation
     target_link_libraries(asio PUBLIC OpenSSL::SSL OpenSSL::Crypto)
-    message(
-        STATUS
-        "ASIO: SSL support enabled with OpenSSL at ${OPENSSL_INCLUDE_DIR}"
-    )
+    message(STATUS "ASIO: SSL support enabled with OpenSSL at ${OPENSSL_INCLUDE_DIR}")
     set(_dependencies DEPENDENCIES OpenSSL)
     set(_SSL_IMPL include/asio/ssl/impl/src.hpp)
 else()
-    message(
-        WARNING
-        "ASIO: SSL support disabled (use -D ASIO_ENABLE_SSL=ON to enable)"
-    )
+    message(WARNING "ASIO: SSL support disabled (use -D ASIO_ENABLE_SSL=ON to enable)")
     set(_dependencies)
     set(_SSL_IMPL)
 endif()
@@ -64,6 +81,9 @@ target_sources(
     PRIVATE include/asio/impl/src.hpp ${_SSL_IMPL}
     PUBLIC
         FILE_SET modules TYPE CXX_MODULES BASE_DIRS module FILES module/asio.ixx
+        FILE_SET HEADERS
+            BASE_DIRS include module
+            FILES ${_public_headers} include/asio.hpp module/asio-gmf.h
 )
 
 target_compile_features(asio PUBLIC cxx_std_23)
@@ -127,4 +147,18 @@ elseif(UNIX)
     list(APPEND _dependencies Threads)
 endif()
 
-# TODO(CK): install ... and test
+#
+# Install the libraries and its FILE_SET's.
+#
+include(cmake/asio-install-library.cmake)
+
+asio_install_library(asio TARGETS asio # asio_header
+    ${_dependencies}
+)
+
+enable_testing()
+
+option(ASIO_BUILD_EXAMPLES "Build ASIO module usage example" ${PROJECT_IS_TOP_LEVEL})
+if(ASIO_BUILD_EXAMPLES)
+    add_subdirectory(src/examples)
+endif()
