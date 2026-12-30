@@ -1,13 +1,12 @@
 module;
 #ifdef __MINGW64__
-#  include <cwchar> // work around ODR problems with the C standard library
+# include <cwchar> // work around ODR problems with the C standard library
 #endif
 
 #include "asio-gmf.h"
 
-
 #ifdef _MSC_VER
-#   pragma warning(disable:4180)
+# pragma warning(disable : 4180)
 #endif
 
 export module asio;
@@ -18,14 +17,15 @@ import std;
 #define ASIO_IN_MODULE_PURVIEW
 
 #ifdef _MSC_VER
-#	pragma comment(lib, "asio.lib")
+# pragma comment(lib, "asio.lib")
 #endif
 
 #ifdef ASIO_ATTACH_TO_GLOBAL_MODULE
-extern "C++" {
+extern "C++"
+{
 #endif
 
-export {
+  export {
 #include "asio.hpp"
 
 #include "asio/ts/buffer.hpp"
@@ -51,9 +51,9 @@ export {
 #include "asio/experimental/use_promise.hpp"
 
 #if defined(ASIO_USE_SSL)
-#	include <asio/ssl.hpp>
+# include <asio/ssl.hpp>
 #endif
-} // export
+  } // export
 
 #ifdef ASIO_ATTACH_TO_GLOBAL_MODULE
 } // extern "C++"
@@ -63,5 +63,5 @@ export {
 
 #include "asio/impl/src.hpp"
 #if defined(ASIO_USE_SSL)
-#	include "asio/ssl/impl/src.hpp"
+# include "asio/ssl/impl/src.hpp"
 #endif
