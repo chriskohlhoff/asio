@@ -1,56 +1,48 @@
 name: asio cmake build on windows
 
-on:
-  push:
-  pull_request:
-  workflow_dispatch:
+on: [push, pull_request, workflow_dispatch]
 
 permissions:
   contents: read
 
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   build:
-    runs-on: ${{matrix.os}}
+    runs-on: windows-latest
     strategy:
+      fail-fast: false
       matrix:
-        os: [windows-latest]
-        platform: [x64]
-        toolset: [v143]
-        standard: [20]
-        shared: [""]
-        build_type: [Debug, Release]
+        import_std: ["OFF", "ON"]
+        build_type: [debug, release]
 
     steps:
-    - uses: actions/checkout@v6
+      - uses: actions/checkout@v6
 
-    - name: Setup build environment
-      uses: lukka/get-cmake@latest
-      with:
-        cmakeVersion: "^4.5.1"
-        # (e.g., matching any 4.x.x version equal to or greater than 4.5.1, but below 5.0.0)
-        ninjaVersion: "~1.13.0"
-        # (matching >= 1.13.0 and < 1.14.0)
+      - name: Set up MSVC
+        uses: ilammy/msvc-dev-cmd@v1
+        with:
+          arch: x64
 
-    - name: Create Build Environment
-      run: |
-        cmake --version
-        cmake -E make_directory ${{runner.workspace}}/build
+      - name: Set up CMake and Ninja
+        uses: lukka/get-cmake@latest
+        with:
+          cmakeVersion: "^4.5.1"
+          ninjaVersion: "~1.13.0"
 
-    - name: Configure
-      # Use a bash shell for $GITHUB_WORKSPACE.
-      shell: bash
-      working-directory: ${{runner.workspace}}/build
-      run: |
-        cmake -A ${{matrix.platform}} -T ${{matrix.toolset}} \
-              -DCMAKE_CXX_STANDARD=${{matrix.standard}} \
-              ${{matrix.shared}} -DCMAKE_BUILD_TYPE=${{matrix.build_type}} \
-              $GITHUB_WORKSPACE
+      - name: Configure CMake
+        run: >
+          cmake --preset windows-msvc --log-level=VERBOSE
+          -D CMAKE_CXX_STANDARD=23
+          -D ASIO_IMPORT_STD=${{ matrix.import_std }}
 
-    - name: Build
-      working-directory: ${{runner.workspace}}/build
-      run: |
-        $threads = (Get-CimInstance Win32_ComputerSystem).NumberOfLogicalProcessors
-        cmake --build . --config ${{matrix.build_type}} --parallel $threads
+      - name: Build
+        run: cmake --build --preset windows-msvc-${{ matrix.build_type }} --parallel
+
+      - name: Test
+        run: ctest --preset windows-msvc-${{ matrix.build_type }}
 
   mingw:
     runs-on: windows-latest
@@ -58,26 +50,35 @@ jobs:
       run:
         shell: msys2 {0}
     strategy:
+      fail-fast: false
       matrix:
-        cxx: [ clang++ ]
-        lib: [ libc++, libstdc++ ]
+        lib: [libc++, libstdc++]
+        import_std: ["OFF", "ON"]
+        build_type: [debug, release]
+
     steps:
-    - uses: actions/checkout@v6
+      - uses: actions/checkout@v6
 
-    - uses: msys2/setup-msys2@v2
-      with:
-        release: false
-        msystem: ucrt64
-        pacboy: cmake:u ninja:u clang:u libc++:u gcc-libs:u
+      - uses: msys2/setup-msys2@v2
+        with:
+          release: false
+          msystem: ucrt64
+          pacboy: cmake:u ninja:u clang:u libc++:u gcc:u openssl:u
 
-    - name: Configure
-      run: |
-        cmake --version
-        cmake -B ../build -G "Ninja" -DCMAKE_CXX_STANDARD=20 \
-              -DCMAKE_CXX_EXTENSIONS=OFF -DCMAKE_BUILD_TYPE=Debug
-      env:
-        CXX: ${{matrix.cxx}}
-        CXXFLAGS: ${{format('-stdlib={0}', matrix.lib)}}
+      - name: Configure CMake
+        env:
+          CXXFLAGS: ${{ format('-stdlib={0}', matrix.lib) }}
+        # The MinGW preset inherits Linux-only compiler and linker flags.
+        run: >
+          cmake --preset windows-mingw-clang --log-level=VERBOSE
+          -D CMAKE_CXX_STANDARD=23
+          -D ASIO_IMPORT_STD=${{ matrix.import_std }}
+          -D CMAKE_CXX_FLAGS_INIT=
+          -D CMAKE_EXE_LINKER_FLAGS_INIT=
+          -D CMAKE_SHARED_LINKER_FLAGS_INIT=
 
-    - name: Build
-      run: cmake --build ../build
+      - name: Build
+        run: cmake --build --preset windows-mingw-clang-${{ matrix.build_type }} --parallel
+
+      - name: Test
+        run: ctest --preset windows-mingw-clang-${{ matrix.build_type }}
