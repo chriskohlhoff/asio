@@ -16,37 +16,7 @@ project(
     VERSION 1.40.0.24
 )
 
-set(CMAKE_CXX_EXTENSIONS OFF)
-set(CMAKE_CXX_STANDARD_REQUIRED ON)
-
-set(CMAKE_INSTALL_MESSAGE LAZY)
-set(CMAKE_SKIP_TEST_ALL_DEPENDENCY OFF)
-
-# ---------------------------------------------------------------------------
-# Ensure binaries find the correct libstdc++ at runtime when using a
-# non-system GCC (e.g. /opt/gcc-16). Without this, CTest fails because the
-# dynamic linker finds the system's older libstdc++ which lacks required
-# GLIBCXX symbols.
-# ---------------------------------------------------------------------------
-if(CMAKE_CXX_COMPILER_ID STREQUAL "GNU")
-    set(_suffix .so)
-    if(APPLE)
-        set(_suffix .dylib)
-    endif()
-    execute_process(
-        COMMAND ${CMAKE_CXX_COMPILER} -print-file-name=libstdc++${_suffix}
-        OUTPUT_VARIABLE _gcc_stdcxx_path
-        OUTPUT_STRIP_TRAILING_WHITESPACE
-    )
-    if(_gcc_stdcxx_path)
-        cmake_path(GET _gcc_stdcxx_path PARENT_PATH _gcc_lib_dir)
-        get_filename_component(_gcc_lib_dir "${_gcc_lib_dir}" REALPATH)
-        list(APPEND CMAKE_BUILD_RPATH "${_gcc_lib_dir}")
-        message(STATUS "GCC libstdc++ rpath: ${_gcc_lib_dir}")
-    endif()
-endif()
-
-message(STATUS "CMake is: ${CMAKE_VERSION} modules scan: ${CMAKE_CXX_SCAN_FOR_MODULES}")
+include(cmake/enable_import_std.cmake)
 
 file(GLOB_RECURSE _public_headers "include/asio/*.hpp" "include/asio/*.ipp")
 
@@ -82,7 +52,7 @@ endif()
 
 target_sources(
     asio
-    PRIVATE include/asio/impl/src.hpp ${_SSL_IMPL}
+    # NO! PRIVATE include/asio/impl/src.hpp ${_SSL_IMPL}
     PUBLIC
         FILE_SET modules TYPE CXX_MODULES BASE_DIRS module FILES module/asio.ixx
         FILE_SET HEADERS
@@ -91,12 +61,13 @@ target_sources(
 )
 
 target_compile_features(asio PUBLIC cxx_std_23)
-# TODO(CK): use FILE_SET HEADERS!
-target_include_directories(asio PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/include)
 target_compile_definitions(
     asio
     PUBLIC #
         ASIO_DISABLE_BOOST_CONTEXT_FIBER
+        ASIO_NO_DEPRECATED
+        ASIO_SEPARATE_COMPILATION
+        ASIO_STANDALONE
     # see include/asio/detail/config.hpp
     # and module/asio-gmf.h
 )
@@ -135,11 +106,6 @@ elseif(CMAKE_CXX_COMPILER_ID MATCHES "GNU")
         asio
         PRIVATE -Wall -Wextra -Wpedantic -Wextra-semi -Wshadow
     )
-
-    # NOTE: To prevent compile errors with `friend void* (detail_posix_thread_function)`
-    # see include/asio/detail/posix_thread.hpp
-
-    target_compile_definitions(asio PRIVATE ASIO_ATTACH_TO_GLOBAL_MODULE)
 
     # FIXME(CK): https://gcc.gnu.org/bugzilla/show_bug.cgi?id=129894
     # Carry over the targeted inline const edits from feature/module branch

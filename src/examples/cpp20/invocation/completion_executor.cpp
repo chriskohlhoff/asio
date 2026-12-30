@@ -9,10 +9,10 @@
 //
 
 // TODO(CK): test if ASIO_ATTACH_TO_GLOBAL_MODULE works!
-#include <asio.hpp>
+// XXX #include <asio.hpp>
 
 #ifdef ASIO_USE_IMPORT_STD
-// FIXME(CK): import asio;
+import asio;
 import std;
 #else
 # include <asio.hpp> // NOLINT(readability-duplicate-include)

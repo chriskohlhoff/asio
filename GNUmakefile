@@ -113,7 +113,7 @@ generate:  ## Combined scan: generate-headers + update-includes
 format:  ## Format all files
 	git ls-files ::*.cmake ::*CMakeLists.txt | xargs gersemi -i --line-length 102 \
   --no-warn-about-unknown-commands
-	# XXX clang-format -i include/asio/detail/std/*.hpp module/asio.ixx module/asio-gmf.h CMakePresets.json
+	clang-format -i include/asio/detail/std/*.hpp module/asio.ixx module/asio-gmf.h CMakePresets.json
 
 # Helper targets
 .PHONY: env info

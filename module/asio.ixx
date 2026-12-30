@@ -61,7 +61,7 @@ export {
 
 // XXX module :private;
 
-// XXX #include "asio/impl/src.hpp"
+#include "asio/impl/src.hpp"
 #if defined(ASIO_USE_SSL)
-// XXX #	include "asio/ssl/impl/src.hpp"
+#	include "asio/ssl/impl/src.hpp"
 #endif

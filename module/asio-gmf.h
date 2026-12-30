@@ -1,7 +1,9 @@
 #pragma once
 #define ASIO_IN_GMF
 
-#define ASIO_STANDALONE // sorry, Boost-ified Asio is not yet supported
+#ifndef ASIO_STANDALONE
+#	define ASIO_STANDALONE // sorry, Boost-ified Asio is not yet supported
+#endif
 
 #if defined(_WIN32) and __has_include(<SDKDDKVer.h>)
 #	include <SDKDDKVer.h>
@@ -19,13 +21,16 @@
 #	define ASIO_DISABLE_BUFFER_DEBUGGING
 #endif
 
-#define ASIO_NO_DEPRECATED
+#ifndef ASIO_NO_DEPRECATED
+#	define ASIO_NO_DEPRECATED
+#endif
+
 #define ASIO_MODULE
 
 #include <asio/detail/config.hpp>
 
 #ifndef ASIO_ENABLE_HANDLER_TRACKING
-#  define ASIO_STD_CSTDARG_NO_INCLUDE
+#	define ASIO_STD_CSTDARG_NO_INCLUDE
 #endif
 
 #include <asio/detail/std/all.hpp>
@@ -49,13 +54,11 @@
 #else
 #	include <arpa/inet.h>
 #	include <fcntl.h>
-// climits used! #	include <limits.h>
 #	include <net/if.h>
 #	include <netdb.h>
 #	include <netinet/in.h>
 #	include <netinet/tcp.h>
 #	include <poll.h>
-// csignal used! #	include <signal.h>
 #	include <sys/ioctl.h>
 #	include <sys/poll.h>
 #	include <sys/socket.h>
