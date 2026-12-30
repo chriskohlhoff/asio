@@ -12,10 +12,10 @@
 #include <asio.hpp>
 
 #ifdef ASIO_USE_IMPORT_STD
-// TODO(CK): import asio;
+// FIXME(CK): import asio;
 import std;
 #else
-# include <asio.hpp>
+# include <asio.hpp> // NOLINT(readability-duplicate-include)
 # include <concepts>
 # include <iostream>
 #endif

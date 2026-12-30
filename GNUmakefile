@@ -64,10 +64,10 @@ endif
 .PHONY: all test check install clean distclean format workflow generate examples
 #############################################################
 
-all: build
+all: build/compile_commands.json
 	ninja -C build all # FIXME: all_verify_interface_header_sets
 
-build: GNUmakefile CMakeLists.txt  ## Default make all
+build/compile_commands.json: GNUmakefile CMakeLists.txt  ## Default make all
 	cmake --version
 	-if [ "${hostSystemName}" = "Darwin" ]; then \
 		${CXX} -print-file-name=c++/$(STDLIB).modules.json; \
@@ -95,13 +95,13 @@ workflow: CMakePresets.json ## Build unix workflow release preset
 	cmake --workflow --preset linux-${PRESET}-release
 #############################################################
 
-examples: build  ## Run clang-tidy
+examples: install  ## Build, test, and Run clang-tidy on examples using installed libraries
 	cmake -S src/examples -B build/examples \
 		-D CMAKE_SKIP_TEST_ALL_DEPENDENCY=NO
 	ninja -C build/examples test
-	-run-clang-tidy src/examples
+	-run-clang-tidy -p build/examples src/examples
 
-install test: build ## install and test
+install test: build/compile_commands.json ## install and test
 	ninja -C build $(@)
 
 check:  ## Scan consumer files for unprotected standard includes

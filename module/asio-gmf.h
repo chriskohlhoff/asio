@@ -24,61 +24,11 @@
 
 #include <asio/detail/config.hpp>
 
-#include <cassert>
-#include <cerrno>
-#include <climits>
-#include <csignal>
-
-#ifndef ASIO_HAS_IMPORT_STD
-#  include <algorithm>
-#  include <any>
-#  include <array>
-#  include <atomic>
-#  include <chrono>
-#  include <compare>
-#  include <concepts>
-#  include <condition_variable>
-#  include <coroutine>
-#  include <cstddef>
-#  include <cstdio>
-#  include <cstdlib>
-#  include <cstring>
-#  include <deque>
-#  include <exception>
-#  include <forward_list>
-#  include <functional>
-#  include <future>
-#  include <ios>
-#  include <iosfwd>
-#  include <istream>
-#  include <iterator>
-#  include <limits>
-#  include <list>
-#  include <memory>
-#  include <mutex>
-#  include <new>
-#  include <optional>
-#  include <ostream>
-#  include <ranges>
-#  include <source_location>
-#  include <span>
-#  include <sstream>
-#  include <stdexcept>
-#  include <streambuf>
-#  include <string_view>
-#  include <string>
-#  include <system_error>
-#  include <thread>
-#  include <tuple>
-#  include <type_traits>
-#  include <typeinfo>
-#  include <unordered_map>
-#  include <utility>
-#  include <variant>
-#  include <vector>
+#ifndef ASIO_ENABLE_HANDLER_TRACKING
+#  define ASIO_STD_CSTDARG_NO_INCLUDE
 #endif
 
-#include <version>
+#include <asio/detail/std/all.hpp>
 
 #include <sys/stat.h>
 #include <sys/types.h>
@@ -138,10 +88,6 @@
 #endif
 #if defined(ASIO_HAS_PIPE) and defined(ASIO_HAS_IOCP)
 #	include <bcrypt.h>
-#endif
-
-#ifdef ASIO_ENABLE_HANDLER_TRACKING
-#	include <cstdarg>
 #endif
 
 #if defined(ASIO_USE_SSL)

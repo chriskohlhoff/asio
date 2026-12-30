@@ -12,7 +12,7 @@
 #   generate          - combined: generate-headers + update-includes.
 #   revert            - combined: revert-includes + remove-headers.
 #   revert-includes   - restore raw <header> includes in consumers.
-#   remove-headers    - delete generated wrapper headers and the detail/std/ directory.
+#   remove-headers    - delete generated wrappers and remove detail/std/ if empty.
 #
 # options:
 #   -DDRY_RUN=ON      - simulate actions without modifying files.
@@ -52,6 +52,7 @@ set(MACRO_STD_HEADERS
     csetjmp
     csignal
     cstdarg
+    cstddef
     cstdint
     ctime
     cwchar
@@ -201,29 +202,94 @@ function(write_if_changed file_path content)
     endif()
 endfunction()
 
-# mode: check - find unprotected standard includes
+# Match directives at line starts and consume comments and literals as tokens.
+function(process_includes src mode changed_out)
+    set(prefix "[ \t]*#[ \t]*include[ \t]*")
+    set(raw "<([a-z_]+)>")
+    set(wrapper "\"asio/detail/std/([a-z_]+)\\.hpp\"")
+    set(directive "(${prefix})(${raw}|${wrapper})")
+    set(block_comment [=[/\*([^*]|\*+[^*/])*\*+/]=])
+    set(literal [=["([^"\\]|\\.)*"|'([^'\\]|\\.)*']=])
+    set(raw_start "R\"([^ ()\\\\\t\r\n]*)\\(")
+    set(pattern "(^|\n)${directive}|//[^\n]*|${block_comment}|${raw_start}|${literal}")
+
+    file(READ "${src}" original)
+    file(RELATIVE_PATH rel "${ASIO_ROOT}" "${src}")
+    set(remaining "${original}")
+    set(result "")
+    set(changed OFF)
+    set(first ON)
+    while(TRUE)
+        string(REGEX MATCH "${pattern}" token "${remaining}")
+        if(token STREQUAL "")
+            break()
+        endif()
+        string(FIND "${remaining}" "${token}" offset)
+        string(LENGTH "${token}" length)
+        math(EXPR end "${offset} + ${length}")
+        string(SUBSTRING "${remaining}" 0 ${offset} before)
+        string(SUBSTRING "${remaining}" ${end} -1 remaining)
+        set(replacement "${token}")
+
+        if(token MATCHES "^${raw_start}$")
+            set(close ")${CMAKE_MATCH_1}\"")
+            string(FIND "${remaining}" "${close}" close_offset)
+            if(close_offset EQUAL -1)
+                string(APPEND result "${before}${token}")
+                break()
+            endif()
+            string(LENGTH "${close}" close_length)
+            math(EXPR close_end "${close_offset} + ${close_length}")
+            string(SUBSTRING "${remaining}" 0 ${close_end} tail)
+            string(SUBSTRING "${remaining}" ${close_end} -1 remaining)
+            string(APPEND replacement "${tail}")
+        elseif(
+            token MATCHES "^\n${directive}$"
+            OR (first AND offset EQUAL 0 AND token MATCHES "^${directive}$")
+        )
+            if(token MATCHES "^(\n?${prefix})${raw}$")
+                set(leading "${CMAKE_MATCH_1}")
+                set(header "${CMAKE_MATCH_2}")
+                if(header IN_LIST STD_HEADERS)
+                    if(mode STREQUAL "check")
+                        message(WARNING "  found raw include <${header}> in ${rel}")
+                        set(changed ON)
+                    elseif(mode STREQUAL "update")
+                        set(replacement "${leading}\"asio/detail/std/${header}.hpp\"")
+                    endif()
+                endif()
+            elseif(mode STREQUAL "revert" AND token MATCHES "^(\n?${prefix})${wrapper}$")
+                set(leading "${CMAKE_MATCH_1}")
+                set(header "${CMAKE_MATCH_2}")
+                if(header IN_LIST STD_HEADERS)
+                    set(replacement "${leading}<${header}>")
+                endif()
+            endif()
+        endif()
+        string(APPEND result "${before}${replacement}")
+        set(first OFF)
+    endwhile()
+    string(APPEND result "${remaining}")
+    if(NOT result STREQUAL original)
+        write_if_changed("${src}" "${result}")
+        set(changed ON)
+    endif()
+    set(${changed_out} "${changed}" PARENT_SCOPE)
+endfunction()
+
 function(do_check)
-    message(STATUS "=== checking for raw standard library includes ===")
     collect_source_files(source_files)
     set(found_any OFF)
-
-    foreach(src ${source_files})
-        file(READ "${src}" content)
-        string(REGEX MATCHALL "#[ \t]*include[ \t]*<([^>]+)>" matches "${content}")
-        foreach(match ${matches})
-            string(REGEX REPLACE "#[ \t]*include[ \t]*<([^>]+)>" "\\1" header "${match}")
-            list(FIND STD_HEADERS "${header}" idx)
-            if(NOT idx EQUAL -1)
-                file(RELATIVE_PATH rel "${ASIO_ROOT}" "${src}")
-                message(WARNING "  found raw include <${header}> in ${rel}")
-                set(found_any ON)
-            endif()
-        endforeach()
+    foreach(src IN LISTS source_files)
+        process_includes("${src}" check found)
+        if(found)
+            set(found_any ON)
+        endif()
     endforeach()
-
-    if(NOT found_any)
-        message(STATUS "  no raw standard includes found.")
+    if(found_any)
+        message(FATAL_ERROR "Raw standard library includes found. Run MODE=update-includes.")
     endif()
+    message(STATUS "  no raw standard includes found.")
 endfunction()
 
 # mode: generate-headers - create detail/std/*.hpp
@@ -268,98 +334,48 @@ function(do_generate_headers)
     write_if_changed("${all_hpp_file}" "${all_hpp_content}")
 endfunction()
 
-# mode: update-includes - replace <header> with "asio/detail/std/header.hpp"
-function(do_update_includes)
-    message(STATUS "=== updating consumer includes ===")
+function(rewrite_includes mode)
     collect_source_files(source_files)
-    set(modified_count 0)
-
-    foreach(src ${source_files})
-        file(READ "${src}" content)
-        set(original "${content}")
-
-        foreach(header ${STD_HEADERS})
-            string(FIND "${content}" "<${header}>" pos)
-            if(NOT pos EQUAL -1)
-                string(
-                    REGEX REPLACE "(#[ \t]*include[ \t]+)<${header}>"
-                    "\\1\"asio/detail/std/${header}.hpp\""
-                    content
-                    "${content}"
-                )
-            endif()
-        endforeach()
-
-        if(NOT "${content}" STREQUAL "${original}")
-            file(RELATIVE_PATH rel "${ASIO_ROOT}" "${src}")
-            if(IS_DRY_RUN)
-                message(STATUS "  [dry-run] would update: ${rel}")
-            else()
-                file(WRITE "${src}" "${content}")
-                message(STATUS "  updated: ${rel}")
-            endif()
-            math(EXPR modified_count "${modified_count} + 1")
-        endif()
+    foreach(src IN LISTS source_files)
+        process_includes("${src}" "${mode}" changed)
     endforeach()
-    message(STATUS "  processed consumer files. modified: ${modified_count}")
 endfunction()
 
-# mode: revert-includes - restore <header>
-function(do_revert_includes)
-    message(STATUS "=== reverting consumer includes ===")
-    collect_source_files(source_files)
-    set(modified_count 0)
-
-    foreach(src ${source_files})
-        file(READ "${src}" content)
-        set(original "${content}")
-
-        foreach(header ${STD_HEADERS})
-            string(FIND "${content}" "\"asio/detail/std/${header}.hpp\"" pos)
-            if(NOT pos EQUAL -1)
-                string(
-                    REGEX REPLACE "(#[ \t]*include[ \t]+)\"asio/detail/std/${header}\\.hpp\""
-                    "\\1<${header}>"
-                    content
-                    "${content}"
-                )
-            endif()
-        endforeach()
-
-        if(NOT "${content}" STREQUAL "${original}")
-            file(RELATIVE_PATH rel "${ASIO_ROOT}" "${src}")
-            if(IS_DRY_RUN)
-                message(STATUS "  [dry-run] would revert: ${rel}")
-            else()
-                file(WRITE "${src}" "${content}")
-                message(STATUS "  reverted: ${rel}")
-            endif()
-            math(EXPR modified_count "${modified_count} + 1")
-        endif()
-    endforeach()
-    message(STATUS "  reverted ${modified_count} files.")
-endfunction()
-
-# mode: remove-headers - delete detail/std/*.hpp
 function(do_remove_headers)
-    message(STATUS "=== removing wrapper headers ===")
-    if(NOT EXISTS "${STD_DIR}")
-        message(STATUS "  directory ${STD_DIR} does not exist. nothing to do.")
-        return()
-    endif()
+    file(GLOB entries LIST_DIRECTORIES true "${STD_DIR}/*")
+    set(remaining "${entries}")
+    foreach(path IN LISTS entries)
+        if(IS_DIRECTORY "${path}" OR IS_SYMLINK "${path}" OR NOT path MATCHES "\\.hpp$")
+            continue()
+        endif()
+        file(
+            STRINGS "${path}"
+            marker
+            REGEX "^// auto-generated by module_compat\\.cmake$"
+            LIMIT_COUNT 1
+        )
+        if(marker)
+            if(IS_DRY_RUN)
+                message(STATUS "  [dry-run] would remove: ${path}")
+            else()
+                file(REMOVE "${path}")
+                message(STATUS "  removed: ${path}")
+            endif()
+            list(REMOVE_ITEM remaining "${path}")
+        endif()
+    endforeach()
 
-    file(GLOB all_wrappers "${STD_DIR}/*.hpp")
-    list(LENGTH all_wrappers removed_count)
-    if(IS_DRY_RUN)
-        foreach(f ${all_wrappers})
-            message(STATUS "  [dry-run] would remove: ${f}")
-        endforeach()
-        message(STATUS "  [dry-run] would remove directory: ${STD_DIR}")
-    else()
-        file(REMOVE_RECURSE "${STD_DIR}")
-        message(STATUS "  removed directory: ${STD_DIR}")
+    if(IS_DIRECTORY "${STD_DIR}" AND NOT IS_SYMLINK "${STD_DIR}" AND NOT remaining)
+        if(IS_DRY_RUN)
+            message(STATUS "  [dry-run] would remove empty directory: ${STD_DIR}")
+        else()
+            file(GLOB remaining LIST_DIRECTORIES true "${STD_DIR}/*")
+            if(NOT remaining)
+                file(REMOVE_RECURSE "${STD_DIR}")
+                message(STATUS "  removed empty directory: ${STD_DIR}")
+            endif()
+        endif()
     endif()
-    message(STATUS "  ${removed_count} files.")
 endfunction()
 
 # ---------------------------------------------------------------------------
@@ -378,15 +394,15 @@ if(MODE STREQUAL "check")
 elseif(MODE STREQUAL "generate-headers" OR MODE STREQUAL "update-content")
     do_generate_headers()
 elseif(MODE STREQUAL "update-includes")
-    do_update_includes()
+    rewrite_includes(update)
 elseif(MODE STREQUAL "generate" OR MODE STREQUAL "update")
     do_generate_headers()
-    do_update_includes()
+    rewrite_includes(update)
 elseif(MODE STREQUAL "revert")
-    do_revert_includes()
+    rewrite_includes(revert)
     do_remove_headers()
 elseif(MODE STREQUAL "revert-includes")
-    do_revert_includes()
+    rewrite_includes(revert)
 elseif(MODE STREQUAL "remove-headers")
     do_remove_headers()
 else()

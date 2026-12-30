@@ -21,7 +21,7 @@ import std;
 # if defined(ASIO_IN_GMF)
 #  ifndef ASIO_DISABLE_STD_INCLUDES
 #   ifndef ASIO_STD_CSTDDEF_NO_INCLUDE
-#    if !defined(ASIO_HAS_IMPORT_STD) || 0
+#    if !defined(ASIO_HAS_IMPORT_STD) || 1
 #     include <cstddef>
 #    endif
 #   endif

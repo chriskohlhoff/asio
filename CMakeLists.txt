@@ -107,7 +107,7 @@ if(MSVC)
     # DanielaE do mean C++23
     target_compile_options(
         asio
-        PUBLIC
+        PRIVATE
             /utf-8
             /Zc:__cplusplus
             /Zc:throwingNew
@@ -122,7 +122,7 @@ elseif(CMAKE_CXX_COMPILER_ID MATCHES "Clang")
     # TODO(CK): Why do DanielaE mean C++20?
     target_compile_options(
         asio
-        PUBLIC
+        PRIVATE
             -fsized-deallocation
             -faligned-allocation
             -Wno-include-angled-in-module-purview
@@ -133,7 +133,7 @@ elseif(CMAKE_CXX_COMPILER_ID MATCHES "Clang")
 elseif(CMAKE_CXX_COMPILER_ID MATCHES "GNU")
     target_compile_options(
         asio
-        PUBLIC -Wall -Wextra -Wpedantic -Wextra-semi -Wshadow
+        PRIVATE -Wall -Wextra -Wpedantic -Wextra-semi -Wshadow
     )
 
     # NOTE: To prevent compile errors with `friend void* (detail_posix_thread_function)`
