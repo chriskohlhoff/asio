@@ -23,7 +23,7 @@
 #if !defined(ASIO_WINDOWS) \
   && !defined(ASIO_CYGWIN_W32_SOCKETS)
 
-#include <string>
+#include "asio/detail/std/string.hpp"
 #include "asio/error.hpp"
 #include "asio/execution_context.hpp"
 #include "asio/serial_port_base.hpp"

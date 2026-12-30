@@ -15,9 +15,9 @@
 # pragma once
 #endif // defined(_MSC_VER) && (_MSC_VER >= 1200)
 
-#include <limits>
-#include <memory>
-#include <stdexcept>
+#include "asio/detail/std/limits.hpp"
+#include "asio/detail/std/memory.hpp"
+#include "asio/detail/std/stdexcept.hpp"
 #include "asio/associator.hpp"
 #include "asio/detail/executor_function.hpp"
 #include "asio/detail/executor_op.hpp"

@@ -19,8 +19,8 @@
 
 #if !defined(ASIO_WINDOWS_RUNTIME)
 
-#include <cstddef>
-#include <iterator>
+#include "asio/detail/std/cstddef.hpp"
+#include "asio/detail/std/iterator.hpp"
 #include "asio/buffer.hpp"
 #include "asio/detail/buffer_sequence_adapter.hpp"
 #include "asio/detail/empty_range.hpp"

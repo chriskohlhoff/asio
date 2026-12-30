@@ -5,11 +5,17 @@ module;
 
 #include "asio-gmf.h"
 
+
 #ifdef _MSC_VER
 #   pragma warning(disable:4180)
 #endif
 
 export module asio;
+
+#ifdef ASIO_HAS_IMPORT_STD
+import std;
+#endif
+#define ASIO_IN_MODULE_PURVIEW
 
 #ifdef _MSC_VER
 #	pragma comment(lib, "asio.lib")

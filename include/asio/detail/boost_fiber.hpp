@@ -19,7 +19,7 @@
 
 #if defined(ASIO_HAS_BOOST_CONTEXT_FIBER)
 
-#include <cstddef>
+#include "asio/detail/std/cstddef.hpp"
 #include <boost/context/fiber.hpp>
 #include "asio/detail/memory.hpp"
 #include "asio/detail/type_traits.hpp"

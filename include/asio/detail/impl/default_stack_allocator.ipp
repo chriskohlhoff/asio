@@ -19,7 +19,7 @@
 
 #if defined(ASIO_HAS_ASM_FIBER)
 
-#include <new>
+#include "asio/detail/std/new.hpp"
 #include "asio/detail/atomic_count.hpp"
 #include <sys/mman.h>
 #include <unistd.h>

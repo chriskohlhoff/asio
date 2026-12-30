@@ -19,8 +19,8 @@
 
 #if defined(ASIO_HAS_ASM_FIBER)
 
-#include <cstddef>
-#include <new>
+#include "asio/detail/std/cstddef.hpp"
+#include "asio/detail/std/new.hpp"
 #include "asio/detail/assert.hpp"
 #include "asio/detail/default_stack_allocator.hpp"
 #include "asio/detail/memory.hpp"

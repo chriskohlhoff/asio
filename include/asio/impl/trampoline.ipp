@@ -16,8 +16,8 @@
 #endif // defined(_MSC_VER) && (_MSC_VER >= 1200)
 
 #include "asio/detail/config.hpp"
-#include <cstdint>
-#include <exception>
+#include "asio/detail/std/cstdint.hpp"
+#include "asio/detail/std/exception.hpp"
 #include "asio/detail/atomic_count.hpp"
 #include "asio/detail/static_mutex.hpp"
 #include "asio/detail/tss_ptr.hpp"

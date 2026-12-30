@@ -1,22 +1,23 @@
 # Standard stuff
 
-.SUFFIXES:
-
 MAKEFLAGS+= --no-builtin-rules          # Disable the built-in implicit rules.
 MAKEFLAGS+= --no-builtin-variables      # Disable the built-in variable settings.
 MAKEFLAGS+= --warn-undefined-variables  # Warn when an undefined variable is referenced.
+.SUFFIXES:                              # Disable all suffix rules.
+########################################################################################
 
 # TODO: export CMAKE_CXX_COMPILER_LAUNCHER=ccache
 # TODO: export CMAKE_C_COMPILER_LAUNCHER=ccache
-export CMAKE_CONFIG_TYPE=Release
-# FIXME: export CMAKE_CONFIGURATION_TYPES="Release;Debug"
+export CMAKE_BUILD_TYPE?=Release
+export CMAKE_CONFIG_TYPE?=Release
+export CMAKE_CONFIGURATION_TYPES="Release;Debug"
 export CMAKE_EXPORT_COMPILE_COMMANDS=YES
 export CMAKE_GENERATOR=Ninja
-# XXX export CMAKE_INSTALL_PREFIX="${HOME}/.local"
-# XXX export CMAKE_PREFIX_PATH="${HOME}/.local"
 
-# NOTE: only to use experimental cmake versions:
-# TODO: export PATH="${HOME}/.local/bin:${PATH}"
+export CTEST_OUTPUT_ON_FAILURE=YES
+
+export CMAKE_INSTALL_PREFIX:=$(CURDIR)/stagedir
+export CMAKE_PREFIX_PATH:=$(CURDIR)/stagedir:${CMAKE_PREFIX_PATH}
 
 export hostSystemName:=$(shell uname)
 
@@ -60,7 +61,7 @@ else ifeq (${hostSystemName},Linux)
 endif
 
 #############################################################
-.PHONY: all test check install clean distclean format workflow
+.PHONY: all test check install clean distclean format workflow generate examples
 #############################################################
 
 all: build
@@ -76,7 +77,6 @@ build: GNUmakefile CMakeLists.txt  ## Default make all
 	CXX=${CXX} cmake -G Ninja -S . -B build -D CMAKE_BUILD_TYPE=Release \
 		-D CMAKE_CXX_STANDARD=26 -D CMAKE_CXX_EXTENSIONS=NO -D CMAKE_CXX_STANDARD_REQUIRED=YES \
 		-D CMAKE_CXX_STDLIB_MODULES_JSON=${CMAKE_CXX_STDLIB_MODULES_JSON} \
-		-D CMAKE_SKIP_TEST_ALL_DEPENDENCY=NO \
 		-D ASIO_IMPORT_STD=ON --fresh --log-level=VERBOSE -Wauthor
 	ln -fs build/compile_commands.json .
 
@@ -95,7 +95,7 @@ workflow: CMakePresets.json ## Build unix workflow release preset
 	cmake --workflow --preset linux-${PRESET}-release
 #############################################################
 
-check: build  ## Run clang-tidy
+examples: build  ## Run clang-tidy
 	cmake -S src/examples -B build/examples \
 		-D CMAKE_SKIP_TEST_ALL_DEPENDENCY=NO
 	ninja -C build/examples test
@@ -103,6 +103,12 @@ check: build  ## Run clang-tidy
 
 install test: build ## install and test
 	ninja -C build $(@)
+
+check:  ## Scan consumer files for unprotected standard includes
+	cmake -DMODE=check -P cmake/module_compat.cmake
+
+generate:  ## Combined scan: generate-headers + update-includes
+	cmake -DMODE=generate -DDRY_RUN=OFF -P cmake/module_compat.cmake
 
 format:  ## Format all files
 	git ls-files ::*.cmake ::*CMakeLists.txt | xargs gersemi -i --line-length 102 \
@@ -116,10 +122,9 @@ env: ## Show env
 	$(foreach v, $(.VARIABLES), $(info $(v) = $($(v))))
 
 info: ## Show this help.
-	@awk 'BEGIN {FS = ":.*?## "} /^[.a-zA-Z_-]+:.*?## / {printf "\033[36m%-30s\033[0m %s\n", $$1, $$2}' $(MAKEFILE_LIST) | sort
+	@awk 'BEGIN {FS = ":.*?## "} /^[.a-zA-Z_-]+:.*?## / {printf "\033[36m%-30s\033[0m %s\n", $$1, $$2}' \
+		$(MAKEFILE_LIST) | sort
 
-*.txt :: ;
-*.json :: ;
 
 #############################################################
 # Anything we don't know how to build will use this rule.

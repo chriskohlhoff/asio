@@ -2,7 +2,7 @@
 # module_compat.cmake
 # ...........................................................................
 #
-# usage: cmake -DMODE=<mode> [-DDRY_RUN=ON] -P module/module_compat.cmake
+# usage: cmake -DMODE=<mode> [-DDRY_RUN=ON] -P cmake/module_compat.cmake
 #
 # modes:
 #   check             - scan consumer files for unprotected standard includes.
@@ -38,7 +38,7 @@ endif()
 # configuration
 # ---------------------------------------------------------------------------
 
-# asio root (script lives in module/)
+# asio root (script lives in cmake/)
 get_filename_component(ASIO_ROOT "${CMAKE_CURRENT_LIST_DIR}/.." ABSOLUTE)
 set(STD_DIR "${ASIO_ROOT}/include/asio/detail/std")
 set(INCLUDE_DIR "${ASIO_ROOT}/include/asio")
@@ -67,12 +67,14 @@ set(STD_HEADERS
     cassert
     cctype
     cerrno
+    cfloat
     chrono
     climits
     codecvt
     concepts
     condition_variable
     coroutine
+    csetjmp
     csignal
     cstdarg
     cstddef
@@ -80,6 +82,8 @@ set(STD_HEADERS
     cstdio
     cstdlib
     cstring
+    ctime
+    cwchar
     deque
     exception
     functional
@@ -95,7 +99,9 @@ set(STD_HEADERS
     new
     optional
     ostream
+    ranges
     source_location
+    span
     sstream
     stdexcept
     streambuf

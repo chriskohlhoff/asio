@@ -20,7 +20,7 @@
 #if !defined(ASIO_HAS_THREADS)
 // Nothing to include.
 #else // !defined(ASIO_HAS_THREADS)
-# include <atomic>
+# include "asio/detail/std/atomic.hpp"
 # if defined(ASIO_HAS_THREAD_SANITIZER)
 #  if defined(ASIO_HAS_SANITIZER_TSAN_INTERFACE)
 #   include <sanitizer/tsan_interface.h>

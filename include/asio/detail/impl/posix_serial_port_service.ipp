@@ -23,7 +23,7 @@
 #if !defined(ASIO_WINDOWS) \
   && !defined(ASIO_CYGWIN_W32_SOCKETS)
 
-#include <cstring>
+#include "asio/detail/std/cstring.hpp"
 #include "asio/detail/posix_serial_port_service.hpp"
 
 #include "asio/detail/push_options.hpp"

@@ -16,8 +16,8 @@
 #endif // defined(_MSC_VER) && (_MSC_VER >= 1200)
 
 #include "asio/detail/config.hpp"
-#include <deque>
-#include <exception>
+#include "asio/detail/std/deque.hpp"
+#include "asio/detail/std/exception.hpp"
 #include "asio/detail/type_traits.hpp"
 #include "asio/error.hpp"
 #include "asio/channel_error.hpp"

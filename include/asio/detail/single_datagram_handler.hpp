@@ -16,7 +16,7 @@
 #endif // defined(_MSC_VER) && (_MSC_VER >= 1200)
 
 #include "asio/detail/config.hpp"
-#include <cstddef>
+#include "asio/detail/std/cstddef.hpp"
 #include "asio/associator.hpp"
 #include "asio/detail/empty_range.hpp"
 #include "asio/detail/unwrap_ref.hpp"

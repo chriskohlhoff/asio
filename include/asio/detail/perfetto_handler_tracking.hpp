@@ -19,8 +19,8 @@
 
 #if defined(ASIO_PERFETTO_HANDLER_TRACKING)
 
-#include <cstddef>
-#include <string>
+#include "asio/detail/std/cstddef.hpp"
+#include "asio/detail/std/string.hpp"
 #include "asio/error_code.hpp"
 #include "asio/detail/cstdint.hpp"
 #include "asio/detail/perfetto_writer.hpp"

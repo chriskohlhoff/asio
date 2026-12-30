@@ -22,8 +22,8 @@
   && !defined(ASIO_WINDOWS_RUNTIME) \
   && !defined(ASIO_HAS_IO_URING_AS_DEFAULT)
 
-#include <cstddef>
-#include <vector>
+#include "asio/detail/std/cstddef.hpp"
+#include "asio/detail/std/vector.hpp"
 #include "asio/detail/conditionally_enabled_mutex.hpp"
 #include "asio/detail/limits.hpp"
 #include "asio/detail/object_pool.hpp"

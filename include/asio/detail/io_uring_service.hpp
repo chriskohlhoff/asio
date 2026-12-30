@@ -19,10 +19,10 @@
 
 #if defined(ASIO_HAS_IO_URING)
 
-#include <atomic>
+#include "asio/detail/std/atomic.hpp"
 #include <liburing.h>
 #include <sys/poll.h>
-#include <vector>
+#include "asio/detail/std/vector.hpp"
 #include "asio/detail/atomic_count.hpp"
 #include "asio/detail/buffer_sequence_adapter.hpp"
 #include "asio/detail/conditionally_enabled_mutex.hpp"

@@ -16,7 +16,7 @@
 #endif // defined(_MSC_VER) && (_MSC_VER >= 1200)
 
 #include "asio/detail/config.hpp"
-#include <utility>
+#include "asio/detail/std/utility.hpp"
 
 namespace asio {
 ASIO_INLINE_NAMESPACE_BEGIN

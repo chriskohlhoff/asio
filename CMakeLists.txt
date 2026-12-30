@@ -20,6 +20,7 @@ set(CMAKE_CXX_EXTENSIONS OFF)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 
 set(CMAKE_INSTALL_MESSAGE LAZY)
+set(CMAKE_SKIP_TEST_ALL_DEPENDENCY OFF)
 
 # ---------------------------------------------------------------------------
 # Ensure binaries find the correct libstdc++ at runtime when using a
@@ -45,20 +46,23 @@ if(CMAKE_CXX_COMPILER_ID STREQUAL "GNU")
     endif()
 endif()
 
-message(STATUS "Cmake is: ${CMAKE_VERSION} modules scan: ${CMAKE_CXX_SCAN_FOR_MODULES}")
+message(STATUS "CMake is: ${CMAKE_VERSION} modules scan: ${CMAKE_CXX_SCAN_FOR_MODULES}")
 
 file(GLOB_RECURSE _public_headers "include/asio/*.hpp" "include/asio/*.ipp")
 
 add_library(asio STATIC)
 add_library(asio::asio ALIAS asio)
 
-option(ASIO_IMPORT_STD "Enable 'import std;' support for ASIO module" OFF)
 option(ASIO_ATTACH_TO_GLOBAL_MODULE "Enable 'extern \"C++\" block for ASIO module" OFF)
+if(ASIO_ATTACH_TO_GLOBAL_MODULE)
+    target_compile_definitions(asio PRIVATE ASIO_ATTACH_TO_GLOBAL_MODULE)
+endif()
+
+option(ASIO_IMPORT_STD "Enable 'import std;' support for ASIO module" OFF)
 if(ASIO_IMPORT_STD AND CMAKE_CXX_STDLIB_MODULES_JSON)
     target_compile_definitions(asio PRIVATE ASIO_HAS_IMPORT_STD)
-    if(ASIO_ATTACH_TO_GLOBAL_MODULE)
-        target_compile_definitions(asio PRIVATE ASIO_ATTACH_TO_GLOBAL_MODULE)
-    endif()
+else()
+    message(WARNING "ASIO: import std; is disabled (use -D ASIO_IMPORT_STD=ON to enable)")
 endif()
 
 option(ASIO_ENABLE_SSL "Enable SSL support for ASIO module" ON)
@@ -127,6 +131,11 @@ elseif(CMAKE_CXX_COMPILER_ID MATCHES "Clang")
             -Wpedantic
     )
 elseif(CMAKE_CXX_COMPILER_ID MATCHES "GNU")
+    target_compile_options(
+        asio
+        PUBLIC -Wall -Wextra -Wpedantic -Wextra-semi -Wshadow
+    )
+
     # NOTE: To prevent compile errors with `friend void* (detail_posix_thread_function)`
     # see include/asio/detail/posix_thread.hpp
 

@@ -1,4 +1,6 @@
 #pragma once
+#define ASIO_IN_GMF
+
 #define ASIO_STANDALONE // sorry, Boost-ified Asio is not yet supported
 
 #if defined(_WIN32) and __has_include(<SDKDDKVer.h>)
@@ -22,57 +24,60 @@
 
 #include <asio/detail/config.hpp>
 
-#include <algorithm>
-#include <any>
-#include <array>
-#include <atomic>
 #include <cassert>
 #include <cerrno>
-#include <chrono>
 #include <climits>
-#include <compare>
-#include <concepts>
-#include <condition_variable>
-#include <coroutine>
 #include <csignal>
-#include <cstddef>
-#include <cstdint>
-#include <cstdio>
-#include <cstdlib>
-#include <cstring>
-#include <deque>
-#include <exception>
-#include <forward_list>
-#include <functional>
-#include <future>
-#include <ios>
-#include <iosfwd>
-#include <istream>
-#include <iterator>
-#include <limits>
-#include <list>
-#include <memory>
-#include <mutex>
-#include <new>
-#include <optional>
-#include <ostream>
-#include <ranges>
-#include <source_location>
-#include <span>
-#include <sstream>
-#include <stdexcept>
-#include <streambuf>
-#include <string_view>
-#include <string>
-#include <system_error>
-#include <thread>
-#include <tuple>
-#include <type_traits>
-#include <typeinfo>
-#include <unordered_map>
-#include <utility>
-#include <variant>
-#include <vector>
+
+#ifndef ASIO_HAS_IMPORT_STD
+#  include <algorithm>
+#  include <any>
+#  include <array>
+#  include <atomic>
+#  include <chrono>
+#  include <compare>
+#  include <concepts>
+#  include <condition_variable>
+#  include <coroutine>
+#  include <cstddef>
+#  include <cstdio>
+#  include <cstdlib>
+#  include <cstring>
+#  include <deque>
+#  include <exception>
+#  include <forward_list>
+#  include <functional>
+#  include <future>
+#  include <ios>
+#  include <iosfwd>
+#  include <istream>
+#  include <iterator>
+#  include <limits>
+#  include <list>
+#  include <memory>
+#  include <mutex>
+#  include <new>
+#  include <optional>
+#  include <ostream>
+#  include <ranges>
+#  include <source_location>
+#  include <span>
+#  include <sstream>
+#  include <stdexcept>
+#  include <streambuf>
+#  include <string_view>
+#  include <string>
+#  include <system_error>
+#  include <thread>
+#  include <tuple>
+#  include <type_traits>
+#  include <typeinfo>
+#  include <unordered_map>
+#  include <utility>
+#  include <variant>
+#  include <vector>
+#endif
+
 #include <version>
 
 #include <sys/stat.h>
@@ -94,13 +99,13 @@
 #else
 #	include <arpa/inet.h>
 #	include <fcntl.h>
-#	include <limits.h>
+// climits used! #	include <limits.h>
 #	include <net/if.h>
 #	include <netdb.h>
 #	include <netinet/in.h>
 #	include <netinet/tcp.h>
 #	include <poll.h>
-#	include <signal.h>
+// csignal used! #	include <signal.h>
 #	include <sys/ioctl.h>
 #	include <sys/poll.h>
 #	include <sys/socket.h>
@@ -155,3 +160,5 @@
 #	include <openssl/x509.h>
 #	include <openssl/x509v3.h>
 #endif
+
+#undef ASIO_IN_GMF

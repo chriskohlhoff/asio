@@ -16,8 +16,8 @@
 #endif // defined(_MSC_VER) && (_MSC_VER >= 1200)
 
 #include "asio/detail/config.hpp"
-#include <cstddef>
-#include <cstdint>
+#include "asio/detail/std/cstddef.hpp"
+#include "asio/detail/std/cstdint.hpp"
 #include "asio/detail/native_executors.hpp"
 #include "asio/detail/type_traits.hpp"
 #include "asio/execution.hpp"

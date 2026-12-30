@@ -22,12 +22,12 @@
   && !defined(ASIO_WINDOWS_RUNTIME) \
   && !defined(ASIO_HAS_IO_URING_AS_DEFAULT)
 
-#include <algorithm>
-#include <cstddef>
-#include <cstdio>
-#include <cstring>
-#include <limits>
-#include <stdexcept>
+#include "asio/detail/std/algorithm.hpp"
+#include "asio/detail/std/cstddef.hpp"
+#include "asio/detail/std/cstdio.hpp"
+#include "asio/detail/std/cstring.hpp"
+#include "asio/detail/std/limits.hpp"
+#include "asio/detail/std/stdexcept.hpp"
 #include "asio/config.hpp"
 #include "asio/detail/assert.hpp"
 #include "asio/detail/io_control.hpp"

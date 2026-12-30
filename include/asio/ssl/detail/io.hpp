@@ -17,7 +17,7 @@
 
 #include "asio/detail/config.hpp"
 
-#include <limits>
+#include "asio/detail/std/limits.hpp"
 #include "asio/detail/base_from_cancellation_state.hpp"
 #include "asio/detail/handler_tracking.hpp"
 #include "asio/ssl/detail/engine.hpp"

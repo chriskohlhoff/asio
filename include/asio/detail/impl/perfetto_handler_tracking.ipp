@@ -19,7 +19,7 @@
 
 #if defined(ASIO_PERFETTO_HANDLER_TRACKING)
 
-#include <cstddef>
+#include "asio/detail/std/cstddef.hpp"
 #include "asio/detail/perfetto_handler_tracking.hpp"
 #include "asio/detail/perfetto_writer.hpp"
 #include "asio/detail/perfetto_protocol.hpp"
