@@ -23,7 +23,7 @@
   || defined(ASIO_CYGWIN_W32_SOCKETS) \
   || defined(__SYMBIAN32__)
 
-#include "asio/detail/std/cstdlib.hpp"
+#include <cstdlib>
 #include "asio/detail/socket_holder.hpp"
 #include "asio/detail/socket_ops.hpp"
 #include "asio/detail/socket_select_interrupter.hpp"

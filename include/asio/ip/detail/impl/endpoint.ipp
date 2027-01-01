@@ -16,9 +16,9 @@
 #endif // defined(_MSC_VER) && (_MSC_VER >= 1200)
 
 #include "asio/detail/config.hpp"
-#include "asio/detail/std/cstring.hpp"
+#include <cstring>
 #if !defined(ASIO_NO_IOSTREAM)
-# include "asio/detail/std/sstream.hpp"
+# include <sstream>
 #endif // !defined(ASIO_NO_IOSTREAM)
 #include "asio/detail/socket_ops.hpp"
 #include "asio/detail/throw_error.hpp"

@@ -19,7 +19,7 @@
 
 #if defined(ASIO_HAS_IO_URING)
 
-#include "asio/detail/std/cstddef.hpp"
+#include <cstddef>
 #include <sys/eventfd.h>
 #include "asio/detail/cstdint.hpp"
 #include "asio/detail/io_uring_service.hpp"

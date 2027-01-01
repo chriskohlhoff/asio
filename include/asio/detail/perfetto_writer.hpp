@@ -19,9 +19,9 @@
 
 #if defined(ASIO_PERFETTO_HANDLER_TRACKING)
 
-#include "asio/detail/std/atomic.hpp"
-#include "asio/detail/std/cstddef.hpp"
-#include "asio/detail/std/string.hpp"
+#include <atomic>
+#include <cstddef>
+#include <string>
 #include "asio/detail/cstdint.hpp"
 #include "asio/detail/chrono.hpp"
 #include "asio/detail/mutex.hpp"

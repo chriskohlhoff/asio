@@ -21,7 +21,7 @@
   && !defined(ASIO_CYGWIN_W32_SOCKETS) \
   && !defined(ASIO_WINDOWS_RUNTIME)
 
-#include "asio/detail/std/cstring.hpp"
+#include <cstring>
 #include "asio/detail/noncopyable.hpp"
 #include "asio/detail/reactor_op_queue.hpp"
 #include "asio/detail/socket_types.hpp"

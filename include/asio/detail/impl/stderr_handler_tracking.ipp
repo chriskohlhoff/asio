@@ -21,8 +21,8 @@
   && !defined(ASIO_PERFETTO_HANDLER_TRACKING) \
   && !defined(ASIO_CUSTOM_HANDLER_TRACKING)
 
-#include "asio/detail/std/cstdarg.hpp"
-#include "asio/detail/std/cstdio.hpp"
+#include <cstdarg>
+#include <cstdio>
 #include "asio/detail/chrono.hpp"
 #include "asio/detail/chrono_time_traits.hpp"
 #include "asio/detail/stderr_handler_tracking.hpp"

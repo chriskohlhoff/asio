@@ -19,17 +19,17 @@
 
 #if defined(ASIO_PERFETTO_HANDLER_TRACKING)
 
-#include "asio/detail/std/cerrno.hpp"
-#include "asio/detail/std/cstdio.hpp"
-#include "asio/detail/std/cstdlib.hpp"
-#include "asio/detail/std/new.hpp"
+#include <cerrno>
+#include <cstdio>
+#include <cstdlib>
+#include <new>
 #include "asio/detail/perfetto_writer.hpp"
 #include "asio/detail/perfetto_protocol.hpp"
 
 #if defined(ASIO_WINDOWS) || defined(ASIO_WINDOWS_RUNTIME)
 # include "asio/detail/socket_types.hpp"
 #else // defined(ASIO_WINDOWS) || defined(ASIO_WINDOWS_RUNTIME)
-# include "asio/detail/std/cerrno.hpp"
+# include <cerrno>
 # include <fcntl.h>
 # include <pthread.h>
 # include <sched.h>

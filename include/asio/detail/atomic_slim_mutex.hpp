@@ -19,7 +19,7 @@
 
 #if defined(ASIO_HAS_STD_ATOMIC_WAIT)
 
-#include "asio/detail/std/atomic.hpp"
+#include <atomic>
 #include "asio/detail/conditionally_enabled_mutex.hpp"
 #include "asio/detail/noncopyable.hpp"
 #include "asio/detail/scoped_lock.hpp"

@@ -19,7 +19,7 @@
 
 #if defined(ASIO_HAS_PTHREADS)
 
-#include "asio/detail/std/exception.hpp"
+#include <exception>
 #include <pthread.h>
 
 #include "asio/detail/push_options.hpp"

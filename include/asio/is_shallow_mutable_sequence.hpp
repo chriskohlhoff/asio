@@ -20,7 +20,7 @@
 #include "asio/detail/type_traits.hpp"
 
 #if defined(ASIO_HAS_STD_RANGES)
-# include "asio/detail/std/ranges.hpp"
+# include <ranges>
 #endif // defined(ASIO_HAS_STD_RANGES)
 
 #include "asio/detail/push_options.hpp"

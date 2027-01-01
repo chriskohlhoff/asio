@@ -17,7 +17,7 @@
 
 #include "asio/detail/config.hpp"
 #if !defined(ASIO_NO_TYPEID)
-# include "asio/detail/std/typeinfo.hpp"
+# include <typeinfo>
 #endif // !defined(ASIO_NO_TYPEID)
 #include "asio/detail/type_traits.hpp"
 

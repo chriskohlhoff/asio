@@ -25,7 +25,7 @@
 #include "asio/error.hpp"
 
 #if defined(ASIO_HAS_IOCP)
-# include "asio/detail/std/cstdio.hpp"
+# include <cstdio>
 # if _WIN32_WINNT >= 0x601
 #  include <bcrypt.h>
 #  if !defined(ASIO_NO_DEFAULT_LINKED_LIBS)

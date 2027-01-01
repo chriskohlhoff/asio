@@ -23,7 +23,7 @@
   || defined(ASIO_WINDOWS_RUNTIME)
 # include <winerror.h>
 #else
-# include "asio/detail/std/cerrno.hpp"
+# include <cerrno>
 # include <netdb.h>
 #endif
 

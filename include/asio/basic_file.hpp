@@ -20,8 +20,8 @@
 #if defined(ASIO_HAS_FILE) \
   || defined(GENERATING_DOCUMENTATION)
 
-#include "asio/detail/std/string.hpp"
-#include "asio/detail/std/utility.hpp"
+#include <string>
+#include <utility>
 #include "asio/any_io_executor.hpp"
 #include "asio/async_result.hpp"
 #include "asio/detail/cstdint.hpp"

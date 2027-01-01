@@ -18,7 +18,7 @@
 #include "asio/detail/config.hpp"
 
 #if defined(ASIO_WINDOWS_RUNTIME)
-# include "asio/detail/std/thread.hpp"
+# include <thread>
 #elif defined(ASIO_WINDOWS) || defined(ASIO_CYGWIN_W32_SOCKETS)
 # include "asio/detail/socket_types.hpp"
 #else

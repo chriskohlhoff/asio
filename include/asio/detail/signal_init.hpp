@@ -20,7 +20,7 @@
 #if !defined(ASIO_WINDOWS) \
   && !defined(ASIO_CYGWIN_W32_SOCKETS)
 
-#include "asio/detail/std/csignal.hpp"
+#include <csignal>
 
 #include "asio/detail/push_options.hpp"
 

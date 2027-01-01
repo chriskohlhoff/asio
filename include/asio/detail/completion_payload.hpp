@@ -21,9 +21,9 @@
 #include "asio/detail/completion_message.hpp"
 
 #if defined(ASIO_HAS_STD_VARIANT)
-# include "asio/detail/std/variant.hpp"
+# include <variant>
 #else // defined(ASIO_HAS_STD_VARIANT)
-# include "asio/detail/std/new.hpp"
+# include <new>
 #endif // defined(ASIO_HAS_STD_VARIANT)
 
 #include "asio/detail/push_options.hpp"

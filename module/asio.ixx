@@ -21,11 +21,10 @@ import std;
 #endif
 
 #ifdef ASIO_ATTACH_TO_GLOBAL_MODULE
-extern "C++"
-{
+extern "C++" {
 #endif
 
-  export {
+export {
 #include "asio.hpp"
 
 #include "asio/ts/buffer.hpp"
@@ -50,18 +49,20 @@ extern "C++"
 #include "asio/experimental/use_coro.hpp"
 #include "asio/experimental/use_promise.hpp"
 
+// TODO(CK): consider moving that directive before the module declaration
 #if defined(ASIO_USE_SSL)
 # include <asio/ssl.hpp>
 #endif
-  } // export
-
-#ifdef ASIO_ATTACH_TO_GLOBAL_MODULE
-} // extern "C++"
-#endif
+} // export
 
 // XXX module :private;
 
 #include "asio/impl/src.hpp"
+
 #if defined(ASIO_USE_SSL)
 # include "asio/ssl/impl/src.hpp"
+#endif
+
+#ifdef ASIO_ATTACH_TO_GLOBAL_MODULE
+} // extern "C++"
 #endif

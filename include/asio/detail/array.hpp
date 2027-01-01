@@ -17,7 +17,7 @@
 
 #include "asio/detail/config.hpp"
 
-#include "asio/detail/std/array.hpp"
+#include <array>
 
 namespace asio {
 ASIO_INLINE_NAMESPACE_BEGIN

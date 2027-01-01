@@ -23,7 +23,7 @@
 #include "asio/traits/static_query.hpp"
 
 #if defined(ASIO_HAS_STD_ANY)
-# include "asio/detail/std/any.hpp"
+# include <any>
 #endif // defined(ASIO_HAS_STD_ANY)
 
 #include "asio/detail/push_options.hpp"

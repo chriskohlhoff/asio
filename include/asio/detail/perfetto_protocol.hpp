@@ -19,8 +19,8 @@
 
 #if defined(ASIO_PERFETTO_HANDLER_TRACKING)
 
-#include "asio/detail/std/cstddef.hpp"
-#include "asio/detail/std/cstring.hpp"
+#include <cstddef>
+#include <cstring>
 #include "asio/detail/assert.hpp"
 #include "asio/detail/cstdint.hpp"
 #include "asio/detail/type_traits.hpp"

@@ -17,7 +17,7 @@
 
 #include "asio/detail/config.hpp"
 
-#include "asio/detail/std/cstddef.hpp"
+#include <cstddef>
 #include <signal.h>
 #include "asio/associated_cancellation_slot.hpp"
 #include "asio/cancellation_type.hpp"

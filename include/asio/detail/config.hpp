@@ -29,12 +29,12 @@
 // Make standard library feature macros available.
 #if defined(__has_include)
 # if __has_include(<version>)
-#  include "asio/detail/std/version.hpp"
+#  include <version>
 # else // __has_include(<version>)
-#  include "asio/detail/std/cstddef.hpp"
+#  include <cstddef>
 # endif // __has_include(<version>)
 #else // defined(__has_include)
-# include "asio/detail/std/cstddef.hpp"
+# include <cstddef>
 #endif // defined(__has_include)
 
 // boostify: non-boost code ends here

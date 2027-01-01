@@ -151,18 +151,6 @@ function(asio_install_library name)
             continue()
         endif()
 
-        # # Given asio_any, the component_name is any
-        # string(REPLACE "_" ";" name_parts "${_tgt}")
-        # # fail if the name doesn't look like asio_any
-        # list(LENGTH name_parts name_parts_length)
-        # if(NOT name_parts_length GREATER_EQUAL 2)
-        #     message(
-        #         FATAL_ERROR
-        #         "asio_install_library(${name}): expects a name of the form 'asio_<name>', got '${_tgt}'"
-        #     )
-        # endif()
-        # # XXX list(GET name_parts -1 component_name)
-
         set(component_name "${_tgt}")
         set_target_properties("${_tgt}" PROPERTIES EXPORT_NAME "${component_name}")
         message(
@@ -213,9 +201,9 @@ function(asio_install_library name)
                     DESTINATION "${ASIO_DESTINATION}"
                     COMPONENT "${install_component_name}_Development"
                 # NOTE: There's currently no convention for this location! CK
-                CXX_MODULES_BMI
-                    DESTINATION ${_config_install_dir}/bmi-${CMAKE_CXX_COMPILER_ID}_$<CONFIG>
-                    COMPONENT "${install_component_name}_Development"
+                # CXX_MODULES_BMI
+                #     DESTINATION ${_config_install_dir}/bmi-${CMAKE_CXX_COMPILER_ID}_$<CONFIG>
+                #     COMPONENT "${install_component_name}_Development"
             )
         else()
             install(

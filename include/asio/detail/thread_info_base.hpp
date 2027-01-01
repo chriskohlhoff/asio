@@ -16,14 +16,14 @@
 #endif // defined(_MSC_VER) && (_MSC_VER >= 1200)
 
 #include "asio/detail/config.hpp"
-#include "asio/detail/std/climits.hpp"
-#include "asio/detail/std/cstddef.hpp"
+#include <climits>
+#include <cstddef>
 #include "asio/detail/memory.hpp"
 #include "asio/detail/noncopyable.hpp"
 #include "asio/detail/call_stack.hpp"
 
 #if !defined(ASIO_NO_EXCEPTIONS)
-# include "asio/detail/std/exception.hpp"
+# include <exception>
 # include "asio/multiple_exceptions.hpp"
 #endif // !defined(ASIO_NO_EXCEPTIONS)
 

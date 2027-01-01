@@ -14,7 +14,7 @@
 asio::awaitable<void> print()
 {
   asio::steady_timer t(co_await asio::this_coro::executor,
-      asio::chrono::seconds(1));
+      asio::chrono::milliseconds(100));
 
   int count = 0;
   co_await t.async_wait();
@@ -23,7 +23,7 @@ asio::awaitable<void> print()
     std::cout << count << std::endl;
     ++count;
 
-    t.expires_at(t.expiry() + asio::chrono::seconds(1));
+    t.expires_at(t.expiry() + asio::chrono::milliseconds(100));
     co_await t.async_wait();
   }
 

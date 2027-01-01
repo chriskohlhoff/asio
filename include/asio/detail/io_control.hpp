@@ -16,8 +16,8 @@
 #endif // defined(_MSC_VER) && (_MSC_VER >= 1200)
 
 #include "asio/detail/config.hpp"
-#include "asio/detail/std/cstddef.hpp"
-#include "asio/detail/std/cstring.hpp"
+#include <cstddef>
+#include <cstring>
 #include "asio/detail/socket_types.hpp"
 #include "asio/error.hpp"
 

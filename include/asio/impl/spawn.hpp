@@ -20,7 +20,7 @@
 #if defined(ASIO_HAS_BOOST_CONTEXT_FIBER) \
   || defined(ASIO_HAS_ASM_FIBER)
 
-#include "asio/detail/std/tuple.hpp"
+#include <tuple>
 #include "asio/associated_allocator.hpp"
 #include "asio/associated_cancellation_slot.hpp"
 #include "asio/associated_executor.hpp"

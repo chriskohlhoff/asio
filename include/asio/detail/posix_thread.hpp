@@ -19,7 +19,7 @@
 
 #if defined(ASIO_HAS_PTHREADS)
 
-#include "asio/detail/std/cstddef.hpp"
+#include <cstddef>
 #include <pthread.h>
 #include "asio/detail/memory.hpp"
 

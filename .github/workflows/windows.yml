@@ -29,14 +29,6 @@ jobs:
     steps:
       - uses: actions/checkout@v7
 
-      - name: Setup build environment
-        uses: lukka/get-cmake@latest
-        with:
-          cmakeVersion: "^4.5.1"
-          # (e.g., matching any 4.x.x version equal to or greater than 4.5.1, but below 5.0.0)
-          ninjaVersion: "~1.13.0"
-          # (matching >= 1.13.0 and < 1.14.0)
-
       - name: Locate MSVC
         if: matrix.toolset == 'msvc'
         shell: pwsh

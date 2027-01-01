@@ -19,7 +19,7 @@
 #include "asio/detail/type_traits.hpp"
 
 #include "asio/detail/push_options.hpp"
-#include "asio/detail/std/concepts.hpp"
+#include <concepts>
 
 namespace asio {
 ASIO_INLINE_NAMESPACE_BEGIN

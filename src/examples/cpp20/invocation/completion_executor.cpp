@@ -2,16 +2,20 @@
 // completion_executor.cpp
 // ~~~~~~~~~~~~~~~~~~~~~~~
 //
-// Copyright (c) 2003-2025 Christopher M. Kohlhoff (chris at kohlhoff dot com)
+// Copyright (c) 2003-2026 Christopher M. Kohlhoff (chris at kohlhoff dot com)
 //
 // Distributed under the Boost Software License, Version 1.0. (See accompanying
 // file LICENSE_1_0.txt or copy at http://www.boost.org/LICENSE_1_0.txt)
 //
 
-// TODO(CK): test if ASIO_ATTACH_TO_GLOBAL_MODULE works!
-// XXX #include <asio.hpp>
-
 #ifdef ASIO_USE_IMPORT_STD
+
+#ifdef ASIO_TEST_GLOBAL_MODULE
+// TODO(CK): test if include and import works in the same translation unit
+# warning "Use #include <asio.hpp>"
+# include <asio.hpp>
+#endif
+
 import asio;
 import std;
 #else

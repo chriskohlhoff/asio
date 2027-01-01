@@ -19,7 +19,7 @@
 
 #if defined(ASIO_HAS_FUTEX)
 
-#include "asio/detail/std/atomic.hpp"
+#include <atomic>
 #include <unistd.h>
 #include <sys/syscall.h>
 #include <linux/futex.h>

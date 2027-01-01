@@ -19,7 +19,7 @@
 
 #if defined(ASIO_HAS_ASM_FIBER)
 
-#include "asio/detail/std/cstddef.hpp"
+#include <cstddef>
 
 #include "asio/detail/push_options.hpp"
 

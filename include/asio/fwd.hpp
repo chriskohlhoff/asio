@@ -22,7 +22,7 @@
 #include "asio/buffered_stream_fwd.hpp"
 #include "asio/buffered_write_stream_fwd.hpp"
 
-#include "asio/detail/std/memory.hpp"
+#include <memory>
 
 #if !defined(GENERATING_DOCUMENTATION)
 

@@ -15,8 +15,8 @@
 # pragma once
 #endif // defined(_MSC_VER) && (_MSC_VER >= 1200)
 
-#include "asio/detail/std/climits.hpp"
-#include "asio/detail/std/cstddef.hpp"
+#include <climits>
+#include <cstddef>
 // Needs thread_info_base's full definition for call_stack<thread_info_base>
 // below (key_type/key(), and the static_cast in top()/contains()).
 #include "asio/detail/thread_info_base.hpp"

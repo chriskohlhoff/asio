@@ -17,7 +17,7 @@
 #endif // defined(_MSC_VER) && (_MSC_VER >= 1200)
 
 #include "asio/detail/config.hpp"
-#include "asio/detail/std/memory.hpp"
+#include <memory>
 #include "asio/deferred.hpp"
 #include "asio/detail/source_location.hpp"
 

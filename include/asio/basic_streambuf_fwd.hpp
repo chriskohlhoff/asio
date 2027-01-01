@@ -19,7 +19,7 @@
 
 #if !defined(ASIO_NO_IOSTREAM)
 
-#include "asio/detail/std/memory.hpp"
+#include <memory>
 
 namespace asio {
 ASIO_INLINE_NAMESPACE_BEGIN

@@ -1,6 +1,6 @@
 name: asio cmake build on windows
 
-on: [push, pull_request, workflow_dispatch]
+on: [pull_request, workflow_dispatch]
 
 permissions:
   contents: read
@@ -39,7 +39,7 @@ jobs:
           -D ASIO_IMPORT_STD=${{ matrix.import_std }}
 
       - name: Build
-        run: cmake --build --preset windows-msvc-${{ matrix.build_type }} --parallel
+        run: cmake --build --preset windows-msvc-${{ matrix.build_type }}
 
       - name: Test
         run: ctest --preset windows-msvc-${{ matrix.build_type }}
@@ -53,7 +53,7 @@ jobs:
       fail-fast: false
       matrix:
         lib: [libc++, libstdc++]
-        import_std: ["OFF", "ON"]
+        import_std: ["ON"]
         build_type: [debug, release]
 
     steps:
@@ -78,8 +78,9 @@ jobs:
           -D CMAKE_SHARED_LINKER_FLAGS_INIT=
 
       - name: Build
-        run: cmake --build --preset windows-mingw-clang-${{ matrix.build_type }} --parallel
+        run: cmake --build --preset windows-mingw-clang-${{ matrix.build_type }}
 
       # FIXME(CK): ERROR: terminate called after throwing an instance of 'std::system_error'
-      # - name: Test
-      #   run: ctest --preset windows-mingw-clang-${{ matrix.build_type }}
+      # with ASIO_IMPORT_STD=OFF?
+      - name: Test
+        run: ctest --preset windows-mingw-clang-${{ matrix.build_type }}

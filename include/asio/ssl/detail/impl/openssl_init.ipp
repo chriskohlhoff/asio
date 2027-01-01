@@ -17,7 +17,7 @@
 #endif // defined(_MSC_VER) && (_MSC_VER >= 1200)
 
 #include "asio/detail/config.hpp"
-#include "asio/detail/std/vector.hpp"
+#include <vector>
 #include "asio/detail/assert.hpp"
 #include "asio/detail/mutex.hpp"
 #include "asio/detail/tss_ptr.hpp"

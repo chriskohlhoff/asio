@@ -33,7 +33,11 @@
 # define ASIO_STD_CSTDARG_NO_INCLUDE
 #endif
 
-#include <asio/detail/std/all.hpp>
+#if defined(ASIO_HAS_IMPORT_STD) and __has_include(<asio/detail/std/all.hpp>)
+# include <asio/detail/std/all.hpp>
+#else
+# include "asio-std_all.h"
+#endif
 
 #include <sys/stat.h>
 #include <sys/types.h>

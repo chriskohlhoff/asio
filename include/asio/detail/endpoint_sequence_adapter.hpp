@@ -19,8 +19,8 @@
 
 #if !defined(ASIO_WINDOWS_RUNTIME)
 
-#include "asio/detail/std/cstddef.hpp"
-#include "asio/detail/std/new.hpp"
+#include <cstddef>
+#include <new>
 #include "asio/detail/empty_range.hpp"
 #include "asio/detail/socket_types.hpp"
 #include "asio/detail/type_traits.hpp"

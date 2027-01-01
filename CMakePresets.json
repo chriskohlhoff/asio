@@ -25,10 +25,10 @@
       "name": "dev-base",
       "hidden": true,
       "inherits": "cmake-pedantic",
-      "generator": "Ninja Multi-Config",
+      "generator": "Ninja",
       "binaryDir": "${sourceDir}/build/${presetName}",
       "cacheVariables": {
-        "ASIO_IMPORT_STD": true,
+        "ASIO_IMPORT_STD": false,
         "ASIO_BUILD_EXAMPLES": true,
         "CMAKE_CONFIGURATION_TYPES": "Release;Debug",
         "CMAKE_CXX_EXTENSIONS": false,

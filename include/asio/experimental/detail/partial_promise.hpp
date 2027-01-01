@@ -18,7 +18,7 @@
 #include "asio/experimental/coro_traits.hpp"
 
 #if defined(ASIO_HAS_STD_COROUTINE)
-# include "asio/detail/std/coroutine.hpp"
+# include <coroutine>
 #else // defined(ASIO_HAS_STD_COROUTINE)
 # include <experimental/coroutine>
 #endif // defined(ASIO_HAS_STD_COROUTINE)

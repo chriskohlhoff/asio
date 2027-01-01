@@ -16,7 +16,7 @@
 #endif // defined(_MSC_VER) && (_MSC_VER >= 1200)
 
 #include "asio/detail/config.hpp"
-#include "asio/detail/std/memory.hpp"
+#include <memory>
 #include "asio/detail/executor_function.hpp"
 #include "asio/detail/type_traits.hpp"
 #include "asio/execution/allocator.hpp"
