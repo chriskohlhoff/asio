@@ -297,6 +297,7 @@ inline constexpr const ASIO_VERSIONED_NAME(require_concept_fn)::impl&
     require_concept_fn)::static_instance<>::instance;
 
 } // namespace
+
 #endif // defined(ASIO_HAS_INLINE_VARIABLES)
 typedef ASIO_VERSIONED_NAME(require_concept_fn)::impl require_concept_t;
 

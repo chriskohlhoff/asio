@@ -170,7 +170,7 @@ private:
       op_queue<operation>& ops);
 
   // Run at most one operation. May block.
-  std::size_t do_run_one(mutex::scoped_lock& lock,
+  ASIO_ALWAYS_INLINE std::size_t do_run_one(mutex::scoped_lock& lock,
       thread_info& this_thread, bool may_wake);
 
   // Sleep until woken to run an operation. May block.
