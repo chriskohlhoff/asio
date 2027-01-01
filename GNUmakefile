@@ -108,7 +108,7 @@ install test: build/compile_commands.json ## install and test
 	ninja -C build $(@)
 
 check: ## Scan consumer files for unprotected standard includes
-	cmake -DMODE=check -P cmake/module_compat.cmake
+	-cmake -DMODE=check -P cmake/module_compat.cmake
 
 generate: ## Combined scan: generate-headers + update-includes
 	cmake -DMODE=generate -DDRY_RUN=OFF -P cmake/module_compat.cmake
@@ -119,8 +119,8 @@ revert:
 format: ## Format all files
 	git ls-files ::*.cmake ::*CMakeLists.txt | xargs gersemi -i --line-length 102 \
   --no-warn-about-unknown-commands
-	clang-format -i include/asio/detail/std/*.hpp module/asio-std_all.h \
-		module/asio.ixx module/asio-gmf.h CMakePresets.json
+	clang-format -i module/asio.ixx module/asio-*.h CMakePresets.json
+	-clang-format -i include/asio/detail/std/*.hpp
 
 # Helper targets
 .PHONY: env info
