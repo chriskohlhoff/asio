@@ -23,6 +23,9 @@ file(GLOB_RECURSE _public_headers "include/asio/*.hpp" "include/asio/*.ipp")
 
 set(ASIO_PUBLIC_DEFINITIONS ASIO_DISABLE_BOOST_CONTEXT_FIBER ASIO_NO_DEPRECATED ASIO_STANDALONE)
 
+find_package(Threads REQUIRED)
+set(_dependencies DEPENDENCIES Threads)
+
 # ---- Declare module (standalone) library ----
 
 add_library(asio STATIC)
@@ -54,11 +57,10 @@ if(ASIO_ENABLE_SSL)
     # Add OpenSSL include directories for module compilation
     target_link_libraries(asio PUBLIC OpenSSL::SSL OpenSSL::Crypto)
     message(STATUS "ASIO: SSL support enabled with OpenSSL at ${OPENSSL_INCLUDE_DIR}")
-    set(_dependencies DEPENDENCIES OpenSSL)
+    list(APPEND _dependencies OpenSSL)
     set(_SSL_IMPL include/asio/ssl/impl/src.hpp)
 else()
     message(WARNING "ASIO: SSL support is disabled! (use -D ASIO_ENABLE_SSL=ON to enable)")
-    set(_dependencies)
     set(_SSL_IMPL)
 endif()
 
@@ -103,7 +105,7 @@ if(MSVC)
 elseif(CMAKE_CXX_COMPILER_ID MATCHES "Clang")
     target_compile_options(
         asio
-        PRIVATE -Wno-include-angled-in-module-purview -Wall -Wextra -Wpedantic
+        PRIVATE -Wno-include-angled-in-module-purview -Wall -Wextra -Wpedantic -Werror
     )
 elseif(CMAKE_CXX_COMPILER_ID MATCHES "GNU")
     target_compile_options(
@@ -121,9 +123,7 @@ endif()
 if(MINGW)
     target_link_libraries(asio PUBLIC bcrypt mswsock ws2_32)
 elseif(UNIX)
-    find_package(Threads REQUIRED)
     target_link_libraries(asio PUBLIC Threads::Threads)
-    list(APPEND _dependencies Threads)
 endif()
 
 # ---- Declare interface (header only) library ----

@@ -19,7 +19,10 @@
 #include "asio/detail/type_traits.hpp"
 
 #include "asio/detail/push_options.hpp"
-#include <concepts>
+
+#ifdef ASIO_HAS_CONCEPTS
+# include <concepts>
+#endif
 
 namespace asio {
 ASIO_INLINE_NAMESPACE_BEGIN
@@ -32,7 +35,7 @@ class const_registered_buffer;
 namespace detail {
 
 template <typename T, typename Buffer>
-constexpr inline bool is_buffer_sequence_class_v =
+inline constexpr bool is_buffer_sequence_class_v =
   requires(T t) {
     { *asio::buffer_sequence_begin(t) } -> std::convertible_to<Buffer>;
     { *asio::buffer_sequence_end(t)   } -> std::convertible_to<Buffer>;
@@ -99,7 +102,7 @@ struct is_buffer_sequence<const_registered_buffer, mutable_buffer>
 };
 
 template <typename T>
-constexpr inline bool is_dynamic_buffer_class_v1_v =
+inline constexpr bool is_dynamic_buffer_class_v1_v =
   requires {
     typename T::const_buffers_type;
     typename T::mutable_buffers_type;
