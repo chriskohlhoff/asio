@@ -169,8 +169,7 @@ private:
   ASIO_DECL ASIO_NEVER_INLINE void do_post_deferred_completions(
       op_queue<operation>& ops);
 
-  // Run at most one operation. May block. Always inlined into the run
-  // functions, as leaving it out of line costs them a stack frame.
+  // Run at most one operation. May block.
   ASIO_ALWAYS_INLINE std::size_t do_run_one(mutex::scoped_lock& lock,
       thread_info& this_thread, bool may_wake);
 

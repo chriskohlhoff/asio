@@ -34,12 +34,12 @@ namespace asio {
 ASIO_INLINE_NAMESPACE_BEGIN
 namespace detail {
 
-const int trampoline_depth_bits = 8;
+ASIO_INLINE_VARIABLE const int trampoline_depth_bits = 8;
 
-const std::uint64_t trampoline_id_mask =
+ASIO_INLINE_VARIABLE const std::uint64_t trampoline_id_mask =
   (std::uint64_t(1) << (64 - trampoline_depth_bits)) - 1;
 
-inline std::uint64_t make_trampoline_id(
+ASIO_ALWAYS_INLINE std::uint64_t make_trampoline_id(
     std::uint64_t id, std::size_t max_inline_depth)
 {
   if (max_inline_depth >> trampoline_depth_bits)
@@ -52,7 +52,7 @@ inline std::uint64_t make_trampoline_id(
     | (std::uint64_t(max_inline_depth) << (64 - trampoline_depth_bits));
 }
 
-inline std::size_t trampoline_depth(std::uint64_t id) noexcept
+ASIO_ALWAYS_INLINE std::size_t trampoline_depth(std::uint64_t id) noexcept
 {
   return static_cast<std::size_t>(id >> (64 - trampoline_depth_bits));
 }
@@ -147,14 +147,14 @@ struct trampoline_prefer_impl<Executor, Property, true>
 };
 
 template <typename Executor, typename Property>
-inline auto trampoline_prefer(const Executor& ex, const Property& p)
+ASIO_ALWAYS_INLINE auto trampoline_prefer(const Executor& ex, const Property& p)
   -> decltype(trampoline_prefer_impl<Executor, Property>::get(ex, p))
 {
   return trampoline_prefer_impl<Executor, Property>::get(ex, p);
 }
 
 template <typename Executor, typename Function>
-inline enable_if_t<
+ASIO_ALWAYS_INLINE enable_if_t<
   can_require<const Executor&, execution::blocking_t::never_t>::value
 > trampoline_submit_drained(const Executor& ex, Function&& f)
 {
@@ -165,7 +165,7 @@ inline enable_if_t<
 
 #if !defined(ASIO_NO_TS_EXECUTORS)
 template <typename Executor, typename Function>
-inline enable_if_t<
+ASIO_ALWAYS_INLINE enable_if_t<
   !can_require<const Executor&, execution::blocking_t::never_t>::value
 > trampoline_submit_drained(const Executor& ex, Function&& f)
 {
@@ -231,7 +231,7 @@ struct trampoline_run_immediately<
 // it. Only the outermost call on the thread installs. Any exception results
 // in termination.
 template <typename Function>
-inline void trampoline_install_and_execute(std::uint64_t id,
+ASIO_ALWAYS_INLINE void trampoline_install_and_execute(std::uint64_t id,
     Function&& f, std::size_t max_calls) noexcept
 {
   if (trampoline_frame::current() != 0)
@@ -547,7 +547,7 @@ public:
 };
 
 template <typename Executor>
-inline constraint_t<
+ASIO_ALWAYS_INLINE constraint_t<
   can_require<const Executor&, execution::blocking_t::always_t>::value
     && can_query<const Executor&, execution::blocking_t>::value,
   bool
@@ -558,7 +558,7 @@ inline constraint_t<
 }
 
 template <typename Executor>
-inline constraint_t<
+ASIO_ALWAYS_INLINE constraint_t<
   !(can_require<const Executor&, execution::blocking_t::always_t>::value
     && can_query<const Executor&, execution::blocking_t>::value),
   bool
@@ -567,14 +567,14 @@ inline constraint_t<
   return false;
 }
 
-inline void trampoline_count_call(trampoline_frame* current) noexcept
+ASIO_ALWAYS_INLINE void trampoline_count_call(trampoline_frame* current) noexcept
 {
   if (current->max_calls != (std::numeric_limits<std::size_t>::max)())
     ++current->num_calls;
 }
 
 template <typename Function, typename Allocator>
-inline void trampoline_enqueue(trampoline_frame* current,
+ASIO_ALWAYS_INLINE void trampoline_enqueue(trampoline_frame* current,
     Function&& f, const Allocator& a, const char* op_name)
 {
 #if !defined(ASIO_ENABLE_HANDLER_TRACKING)
@@ -598,7 +598,7 @@ inline void trampoline_enqueue(trampoline_frame* current,
 }
 
 template <typename Allocator>
-inline void trampoline_enqueue(trampoline_frame* current,
+ASIO_ALWAYS_INLINE void trampoline_enqueue(trampoline_frame* current,
     executor_function&& f, const Allocator&, const char* op_name)
 {
 #if !defined(ASIO_ENABLE_HANDLER_TRACKING)
@@ -614,7 +614,7 @@ inline void trampoline_enqueue(trampoline_frame* current,
 }
 
 template <typename Executor>
-inline enable_if_t<
+ASIO_ALWAYS_INLINE enable_if_t<
     can_query<const Executor&, execution::allocator_t<void>>::value,
     query_result_t<const Executor&, execution::allocator_t<void>>>
 trampoline_query_allocator(const Executor& ex)
@@ -623,7 +623,7 @@ trampoline_query_allocator(const Executor& ex)
 }
 
 template <typename Executor>
-inline enable_if_t<
+ASIO_ALWAYS_INLINE enable_if_t<
     !can_query<const Executor&, execution::allocator_t<void>>::value,
     std::allocator<void>>
 trampoline_query_allocator(const Executor&) noexcept
@@ -634,7 +634,7 @@ trampoline_query_allocator(const Executor&) noexcept
 // Submit a trampoline installer to a target executor that will not run inline.
 template <typename InlineExceptionHandling,
     typename TargetExecutor, typename Function, typename Allocator>
-inline void trampoline_submit_installer(const TargetExecutor& ex,
+ASIO_ALWAYS_INLINE void trampoline_submit_installer(const TargetExecutor& ex,
     std::uint64_t id, std::size_t max_calls, Function&& f, const Allocator&)
 {
   trampoline_prefer(asio::require(ex, execution::blocking.never),
@@ -646,7 +646,7 @@ inline void trampoline_submit_installer(const TargetExecutor& ex,
 
 template <typename InlineExceptionHandling,
     typename TargetExecutor, typename Allocator>
-inline void trampoline_submit_installer(const TargetExecutor& ex,
+ASIO_ALWAYS_INLINE void trampoline_submit_installer(const TargetExecutor& ex,
     std::uint64_t id, std::size_t max_calls, executor_function&& f,
     const Allocator& a)
 {
@@ -765,7 +765,7 @@ trampoline<Executor, Blocking, InlineExceptionHandling>::trampoline(carry_id,
 
 template <typename Executor, typename Blocking,
     typename InlineExceptionHandling>
-inline std::size_t trampoline<Executor, Blocking,
+ASIO_ALWAYS_INLINE std::size_t trampoline<Executor, Blocking,
     InlineExceptionHandling>::max_inline_depth() const noexcept
 {
   return detail::trampoline_depth(id_);
@@ -773,7 +773,7 @@ inline std::size_t trampoline<Executor, Blocking,
 
 template <typename Executor, typename Blocking,
     typename InlineExceptionHandling>
-inline bool trampoline<Executor, Blocking,
+ASIO_ALWAYS_INLINE bool trampoline<Executor, Blocking,
     InlineExceptionHandling>::running_in_this_thread() const noexcept
 {
   const detail::trampoline_frame* current = detail::trampoline_frame::current();
@@ -782,7 +782,7 @@ inline bool trampoline<Executor, Blocking,
 
 template <typename Executor, typename Blocking,
     typename InlineExceptionHandling>
-inline trampoline<Executor, execution::blocking_t::possibly_t,
+ASIO_ALWAYS_INLINE trampoline<Executor, execution::blocking_t::possibly_t,
     InlineExceptionHandling>
 trampoline<Executor, Blocking, InlineExceptionHandling>::require(
     const execution::blocking_t::possibly_t&) const noexcept
@@ -795,7 +795,7 @@ trampoline<Executor, Blocking, InlineExceptionHandling>::require(
 
 template <typename Executor, typename Blocking,
     typename InlineExceptionHandling>
-inline trampoline<Executor, execution::blocking_t::never_t,
+ASIO_ALWAYS_INLINE trampoline<Executor, execution::blocking_t::never_t,
     InlineExceptionHandling>
 trampoline<Executor, Blocking, InlineExceptionHandling>::require(
     const execution::blocking_t::never_t&) const noexcept
@@ -808,7 +808,7 @@ trampoline<Executor, Blocking, InlineExceptionHandling>::require(
 
 template <typename Executor, typename Blocking,
     typename InlineExceptionHandling>
-inline trampoline<Executor, Blocking,
+ASIO_ALWAYS_INLINE trampoline<Executor, Blocking,
     execution::inline_exception_handling_t::propagate_t>
 trampoline<Executor, Blocking, InlineExceptionHandling>::require(
     const execution::inline_exception_handling_t::propagate_t&) const noexcept
@@ -821,7 +821,7 @@ trampoline<Executor, Blocking, InlineExceptionHandling>::require(
 
 template <typename Executor, typename Blocking,
     typename InlineExceptionHandling>
-inline trampoline<Executor, Blocking,
+ASIO_ALWAYS_INLINE trampoline<Executor, Blocking,
     execution::inline_exception_handling_t::terminate_t>
 trampoline<Executor, Blocking, InlineExceptionHandling>::require(
     const execution::inline_exception_handling_t::terminate_t&) const noexcept

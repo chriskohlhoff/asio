@@ -55,7 +55,7 @@ ASIO_INLINE_NAMESPACE_BEGIN
  *
  * @li Otherwise, <tt>asio::query(E, P)</tt> is ill-formed.
  */
-inline constexpr unspecified query = unspecified;
+ASIO_INLINE_VARIABLE constexpr unspecified query = unspecified;
 
 /// A type trait that determines whether a @c query expression is well-formed.
 /**
@@ -259,11 +259,11 @@ namespace asio {
 ASIO_INLINE_NAMESPACE_BEGIN
 
 #if defined(ASIO_HAS_INLINE_VARIABLES)
-inline constexpr ASIO_VERSIONED_NAME(query_fn)::impl query{};
+ASIO_INLINE_VARIABLE constexpr ASIO_VERSIONED_NAME(query_fn)::impl query{};
 #else // defined(ASIO_HAS_INLINE_VARIABLES)
 namespace {
 
-static constexpr const ASIO_VERSIONED_NAME(query_fn)::impl&
+ASIO_INLINE_VARIABLE constexpr const ASIO_VERSIONED_NAME(query_fn)::impl&
   query = ASIO_VERSIONED_NAME(query_fn)::static_instance<>::instance;
 
 } // namespace

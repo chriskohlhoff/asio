@@ -258,12 +258,12 @@ enum misc_errors
        //   && defined(ASIO_HAS_BOOST_CONFIG)
        //   && (BOOST_VERSION >= 107900)
 
-inline void clear(asio::error_code& ec)
+ASIO_ALWAYS_INLINE void clear(asio::error_code& ec)
 {
   ec.assign(0, ec.category());
 }
 
-inline const asio::error_category& get_system_category()
+ASIO_ALWAYS_INLINE const asio::error_category& get_system_category()
 {
   return asio::system_category();
 }
@@ -280,12 +280,12 @@ const asio::error_category& get_addrinfo_category();
 #else // !defined(ASIO_WINDOWS)
       //   && !defined(ASIO_CYGWIN_W32_SOCKETS)
 
-inline const asio::error_category& get_netdb_category()
+ASIO_ALWAYS_INLINE const asio::error_category& get_netdb_category()
 {
   return get_system_category();
 }
 
-inline const asio::error_category& get_addrinfo_category()
+ASIO_ALWAYS_INLINE const asio::error_category& get_addrinfo_category()
 {
   return get_system_category();
 }
@@ -386,7 +386,7 @@ namespace socket_errc {
 namespace resolver_errc {
   // Simulates the proposed resolver_errc scoped enum.
   using error::host_not_found;
-  const error::netdb_errors try_again = error::host_not_found_try_again;
+  ASIO_INLINE_VARIABLE const error::netdb_errors try_again = error::host_not_found_try_again;
   using error::service_not_found;
 } // namespace resolver_errc
 ASIO_INLINE_NAMESPACE_END

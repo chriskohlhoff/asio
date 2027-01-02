@@ -25,3 +25,7 @@ test-driver
 __pycache__/
 /*.cpp
 /*.hpp
+.cache/
+build/
+compile_commands.json
+stagedir/

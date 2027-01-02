@@ -69,9 +69,14 @@ posix_thread::func_base* posix_thread::start_thread(func_base* arg)
   return arg;
 }
 
-void* ASIO_VERSIONED_NAME(detail_posix_thread_function)(void* arg)
+void ASIO_VERSIONED_NAME(detail_posix_thread_function_wrapper)(void* arg)
 {
   static_cast<posix_thread::func_base*>(arg)->run();
+}
+
+extern "C" void* ASIO_VERSIONED_NAME(detail_posix_thread_function)(void* arg)
+{
+  ASIO_VERSIONED_NAME(detail_posix_thread_function_wrapper)(arg);
   return 0;
 }
 

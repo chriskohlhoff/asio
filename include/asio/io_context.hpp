@@ -546,7 +546,7 @@ public:
     : detail::allocator_base<Allocator>(other.allocator_ref()),
       target_(other.target_)
   {
-    if (Bits & outstanding_work_tracked)
+    if constexpr (Bits & outstanding_work_tracked)
       if (context_ptr())
         context_ptr()->impl_.work_started();
   }
@@ -557,14 +557,14 @@ public:
         static_cast<Allocator&&>(other.allocator_ref())),
       target_(other.target_)
   {
-    if (Bits & outstanding_work_tracked)
+    if constexpr (Bits & outstanding_work_tracked)
       other.target_ = 0;
   }
 
   /// Destructor.
   ~basic_executor_type() noexcept
   {
-    if (Bits & outstanding_work_tracked)
+    if constexpr (Bits & outstanding_work_tracked)
       if (context_ptr())
         context_ptr()->impl_.work_finished();
   }
@@ -983,7 +983,7 @@ private:
     : detail::allocator_base<Allocator>(),
       target_(reinterpret_cast<uintptr_t>(&i))
   {
-    if (Bits & outstanding_work_tracked)
+    if constexpr (Bits & outstanding_work_tracked)
       context_ptr()->impl_.work_started();
   }
 
@@ -993,7 +993,7 @@ private:
     : detail::allocator_base<Allocator>(a),
       target_(reinterpret_cast<uintptr_t>(i) | bits)
   {
-    if (Bits & outstanding_work_tracked)
+    if constexpr (Bits & outstanding_work_tracked)
       if (context_ptr())
         context_ptr()->impl_.work_started();
   }

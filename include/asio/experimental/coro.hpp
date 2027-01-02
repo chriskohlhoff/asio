@@ -27,6 +27,8 @@
 
 #include "asio/detail/push_options.hpp"
 
+#include <concepts>
+
 namespace asio {
 ASIO_INLINE_NAMESPACE_BEGIN
 namespace experimental {

@@ -74,7 +74,7 @@ ASIO_INLINE_NAMESPACE_BEGIN
  *
  * @li Otherwise, <tt>asio::prefer(E, P0, Pn...)</tt> is ill-formed.
  */
-inline constexpr unspecified prefer = unspecified;
+ASIO_INLINE_VARIABLE constexpr unspecified prefer = unspecified;
 
 /// A type trait that determines whether a @c prefer expression is well-formed.
 /**
@@ -522,11 +522,11 @@ namespace asio {
 ASIO_INLINE_NAMESPACE_BEGIN
 
 #if defined(ASIO_HAS_INLINE_VARIABLES)
-inline constexpr ASIO_VERSIONED_NAME(prefer_fn)::impl prefer{};
+ASIO_INLINE_VARIABLE constexpr ASIO_VERSIONED_NAME(prefer_fn)::impl prefer{};
 #else // defined(ASIO_HAS_INLINE_VARIABLES)
 namespace {
 
-static constexpr const ASIO_VERSIONED_NAME(prefer_fn)::impl&
+ASIO_INLINE_VARIABLE constexpr const ASIO_VERSIONED_NAME(prefer_fn)::impl&
   prefer = ASIO_VERSIONED_NAME(prefer_fn)::static_instance<>::instance;
 
 } // namespace

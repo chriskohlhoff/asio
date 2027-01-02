@@ -63,7 +63,7 @@ ASIO_INLINE_NAMESPACE_BEGIN
  *
  * @li Otherwise, <tt>asio::require(E, P0, Pn...)</tt> is ill-formed.
  */
-inline constexpr unspecified require = unspecified;
+ASIO_INLINE_VARIABLE constexpr unspecified require = unspecified;
 
 /// A type trait that determines whether a @c require expression is well-formed.
 /**
@@ -377,11 +377,11 @@ namespace asio {
 ASIO_INLINE_NAMESPACE_BEGIN
 
 #if defined(ASIO_HAS_INLINE_VARIABLES)
-inline constexpr ASIO_VERSIONED_NAME(require_fn)::impl require{};
+ASIO_INLINE_VARIABLE constexpr ASIO_VERSIONED_NAME(require_fn)::impl require{};
 #else // defined(ASIO_HAS_INLINE_VARIABLES)
 namespace {
 
-static constexpr const ASIO_VERSIONED_NAME(require_fn)::impl&
+ASIO_INLINE_VARIABLE constexpr const ASIO_VERSIONED_NAME(require_fn)::impl&
   require = ASIO_VERSIONED_NAME(require_fn)::static_instance<>::instance;
 
 } // namespace

@@ -1,0 +1,86 @@
+name: asio cmake build on windows
+
+on: [pull_request, workflow_dispatch]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: windows-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        import_std: ["OFF", "ON"]
+        build_type: [debug, release]
+
+    steps:
+      - uses: actions/checkout@v6
+
+      - name: Set up MSVC
+        uses: ilammy/msvc-dev-cmd@v1
+        with:
+          arch: x64
+
+      - name: Set up CMake and Ninja
+        uses: lukka/get-cmake@latest
+        with:
+          cmakeVersion: "^4.5.1"
+          ninjaVersion: "~1.13.0"
+
+      - name: Configure CMake
+        run: >
+          cmake --preset windows-msvc --log-level=VERBOSE
+          -D CMAKE_CXX_STANDARD=23
+          -D ASIO_IMPORT_STD=${{ matrix.import_std }}
+
+      - name: Build
+        run: cmake --build --preset windows-msvc-${{ matrix.build_type }}
+
+      - name: Test
+        run: ctest --preset windows-msvc-${{ matrix.build_type }}
+
+  mingw:
+    runs-on: windows-latest
+    defaults:
+      run:
+        shell: msys2 {0}
+    strategy:
+      fail-fast: false
+      matrix:
+        lib: [libc++, libstdc++]
+        import_std: ["ON"]
+        build_type: [debug, release]
+
+    steps:
+      - uses: actions/checkout@v6
+
+      - uses: msys2/setup-msys2@v2
+        with:
+          release: false
+          msystem: ucrt64
+          pacboy: cmake:u ninja:u clang:u libc++:u gcc:u openssl:u
+
+      - name: Configure CMake
+        env:
+          CXXFLAGS: ${{ format('-stdlib={0}', matrix.lib) }}
+        # The MinGW preset inherits Linux-only compiler and linker flags.
+        run: >
+          cmake --preset windows-mingw-clang --log-level=VERBOSE
+          -D CMAKE_CXX_STANDARD=23
+          -D ASIO_IMPORT_STD=${{ matrix.import_std }}
+          -D CMAKE_CXX_FLAGS_INIT=
+          -D CMAKE_EXE_LINKER_FLAGS_INIT=
+          -D CMAKE_SHARED_LINKER_FLAGS_INIT=
+
+      - name: Build
+        run: cmake --build --preset windows-mingw-clang-${{ matrix.build_type }}
+
+      # FIXME(CK): ERROR: terminate called after throwing an instance of 'std::system_error'
+      # with ASIO_IMPORT_STD=OFF?
+      - name: Test
+        run: ctest --preset windows-mingw-clang-${{ matrix.build_type }}

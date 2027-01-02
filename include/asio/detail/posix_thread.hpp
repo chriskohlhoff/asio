@@ -90,7 +90,7 @@ public:
   ASIO_DECL static std::size_t hardware_concurrency();
 
 private:
-  friend void* ASIO_VERSIONED_NAME(detail_posix_thread_function)(
+  friend void ASIO_VERSIONED_NAME(detail_posix_thread_function_wrapper)(
       void* arg);
 
   class func_base
